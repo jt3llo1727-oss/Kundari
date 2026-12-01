@@ -1872,3 +1872,24 @@ body.editor-space .topbar .actions>.kr-save-top{display:inline-flex!important;fl
 [data-kr-save][data-status=warning]{text-decoration:underline;text-decoration-style:dotted;font-weight:650}.k576-profile-exit button:focus-visible,.k576-library-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ki-entry-card .ki-submit{min-height:44px;border-radius:10px}.ki-entry-card .ki-password input{min-height:44px}.ki-entry-card .ki-help{line-height:1.5}.ki-entry-card .ki-divider{margin-block:14px}
 @media print{.k576-library-toggle,.k576-footer-account{display:none!important}}
+
+/* 0.57.7 · Actual insertion row: icon-only controls and independently sized page actions. */
+body.editor-space .writing-workspace[data-k533-tab=insert] .k284-actionbar .k282-insert-strip{
+ display:flex!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;flex-wrap:wrap!important;justify-content:space-evenly!important;align-items:center!important;gap:4px 8px!important;overflow:visible!important;padding:6px 8px!important;
+}
+body.editor-space .writing-workspace[data-k533-tab=insert] .k284-actionbar .k282-insert-strip>button{
+ display:inline-flex!important;box-sizing:border-box!important;flex:0 0 auto!important;width:36px!important;min-width:36px!important;max-width:36px!important;min-height:36px!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:4px!important;white-space:nowrap!important;
+}
+body.editor-space .writing-workspace[data-k533-tab=insert] .k284-actionbar .k282-insert-strip>button:is([data-k281-action=k215-add-sheet],[data-k281-action=new-note],[data-k281-action=k16-page]){
+ width:max-content!important;min-width:max-content!important;max-width:none!important;padding-inline:8px!important;
+}
+body.editor-space .writing-workspace[data-k533-tab=insert] .k284-actionbar .k282-insert-strip>button>svg{flex:0 0 18px!important;width:18px!important;height:18px!important}
+body.editor-space .writing-workspace[data-k533-tab=insert] .k284-actionbar .k282-insert-strip>button>span{display:none!important}
+body.editor-space .writing-workspace[data-k533-tab=insert] .k284-actionbar .k282-insert-strip>button:is([data-k281-action=k215-add-sheet],[data-k281-action=new-note],[data-k281-action=k16-page])>span{display:inline!important;position:static!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;overflow:visible!important;font-size:11px!important;white-space:nowrap!important}
+@media(max-width:760px){body.editor-space .writing-workspace[data-k533-tab=insert] .k284-actionbar .k282-insert-strip{gap:4px!important;padding:4px!important;justify-content:space-evenly!important}body.editor-space .writing-workspace[data-k533-tab=insert] .k284-actionbar .k282-insert-strip>button:is([data-k281-action=k215-add-sheet],[data-k281-action=new-note],[data-k281-action=k16-page]){min-width:36px!important;width:36px!important;max-width:36px!important;padding:4px!important}body.editor-space .writing-workspace[data-k533-tab=insert] .k284-actionbar .k282-insert-strip>button:is([data-k281-action=k215-add-sheet],[data-k281-action=new-note],[data-k281-action=k16-page])>span{display:none!important}}
+/* Keep a visible text caret even on a customized paper; empty first paragraphs have a real line box. */
+body.editor-space #editor[contenteditable=true]{cursor:text;caret-color:var(--paper-text,#26201e)!important}
+body.editor-space #editor[contenteditable=true] :is(p,h1,h2,h3,h4,h5,h6,blockquote){caret-color:currentColor!important;min-height:1em}
+body.editor-space #editor[contenteditable=true]:focus{outline:none}
+body.editor-space .topbar .actions>.k577-sync-status{background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer;color:inherit!important;padding:4px 6px!important;min-height:30px}
+.k577-legacy{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:14px;margin:12px 0;display:grid;gap:8px}.k577-legacy p{margin:0;line-height:1.5}.k577-legacy button{justify-self:start;white-space:normal!important}
