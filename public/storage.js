@@ -39,3 +39,8 @@ export async function probeStorage33(){
 
 // Commit file metadata and binary removal in the same transaction.
 export async function saveWithDeletedBlobs(state,ids){return guardedWrite563(['data','blobs'],t=>{const files=t.objectStore('blobs');for(const id of ids)files.delete(id);return t.objectStore('data').put(state,'state');});}
+
+// Preserve the complete previous workspace in the same transaction as the pull.
+// It lives in the account-scoped database and survives later pulls.
+export async function replaceWithRescue578(state,blobs,rescue){return guardedWrite563(['data','blobs'],t=>{const data=t.objectStore('data');if(rescue)data.put(rescue,'cloud-rescue578');replaceRequests(t,state,blobs);});}
+export const cloudRescue578=()=>tx('data','readonly',s=>s.get('cloud-rescue578'));

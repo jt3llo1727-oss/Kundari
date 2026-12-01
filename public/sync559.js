@@ -11,7 +11,7 @@ export function syncDecision559(local,remote,base){
  if(localChanged&&remoteChanged)return 'conflict';
  if(localChanged)return 'push';
  if(remoteChanged)return 'pull';
- return 'review';
+ return 'same';
 }
 export function syncKey559(email){return 'kundari.sync559.'+encodeURIComponent(String(email||'').trim().toLowerCase());}
 export function readSync559(storage,email){try{return JSON.parse(storage.getItem(syncKey559(email))||'null');}catch{return null;}}
@@ -20,3 +20,17 @@ export function syncMessage559(decision){return ({legacy:'La copia antigua no pu
 
 // A count check is only a conservative preliminary gate, not proof that two copies match.
 export function legacyMigrationAllowed577(local,remote){const keys=['notes','files','audio','trash','folders','cards','tasks'];return !!local&&!!remote&&keys.every(k=>Number.isSafeInteger(local[k])&&Number.isSafeInteger(remote[k])&&remote[k]>=0&&local[k]>=remote[k]);}
+
+// Only the untouched official guide can be treated as a fresh device. Real notes,
+// attachments and other workspace records always require a common verified base.
+export function freshGuide578(s,guide,normalize=x=>x){
+ if(!s||!guide||!Array.isArray(s.notes)||s.notes.length>1)return false;
+ const empty=v=>v==null||v===false||(Array.isArray(v)?v.length===0:typeof v==='object'?Object.values(v).every(empty):false);
+ if(!['folders','tasks','cards','files','audio','trash'].every(k=>empty(s[k])))return false;
+ if(Object.entries(s).some(([k,v])=>!['version','profile','notes','folders','tasks','cards','files','audio','trash'].includes(k)&&!empty(v)))return false;
+ if(s.notes.length===0)return true;
+ const n=s.notes[0];return n.officialIntroduction===true&&n.title===guide.title&&!n.folder&&normalize(n.html)===normalize(guide.html)&&!n.favorite&&!n.ink&&!n.audioSource&&!n.sources?.length&&!n.blocks?.length;
+}
+// Record the verified remote revision and the exact local digest after sanitation.
+// Only call this after verification and a successful atomic local replacement.
+export function savePulled578(storage,email,local,remote){if(!digestOK(local)||!digestOK(remote?.revision)||!digestOK(remote?.digest))return false;try{storage.setItem(syncKey559(email),JSON.stringify({local,revision:remote.revision,remote:remote.digest}));return true;}catch{return false;}}

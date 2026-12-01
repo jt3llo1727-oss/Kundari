@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {freshGuide578,savePulled578,syncDecision559,readSync559} from '../public/sync559.js';
+import {freshWorkspace} from '../public/first-experience.js';
+import {initial,makeNote,uid} from '../public/model.js';
+const fresh=()=>freshWorkspace(initial,makeNote,uid),guide=fresh().notes[0];
+test('578 only a pristine official guide or empty workspace qualifies for automatic account recovery',()=>{const s=fresh();assert.equal(freshGuide578(s,guide),true);s.notes[0].html+='<p>Mi apunte personal</p>';assert.equal(freshGuide578(s,guide),false);const t=fresh();t.notes.push(makeNote('Mi apunte'));assert.equal(freshGuide578(t,guide),false);const u=fresh();u.tasks.push({id:'x',title:'Tarea'});assert.equal(freshGuide578(u,guide),false);const v=fresh();v.notes[0].officialIntroduction=false;assert.equal(freshGuide578(v,guide),false);const w=fresh();w.notes=[];assert.equal(freshGuide578(w,guide),true);w.workspaceItems=[{id:'x',title:'Pendiente'}];assert.equal(freshGuide578(w,guide),false);});
+test('578 verified remote pull retains distinct post-sanitization digest and detects future conflicts',()=>{const memory=new Map(),storage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)};const a='a'.repeat(64),b='b'.repeat(64),c='c'.repeat(64),r='d'.repeat(64),r2='e'.repeat(64);assert.ok(savePulled578(storage,'test@example.com',a,{digest:b,revision:r}));const base=readSync559(storage,'test@example.com');assert.equal(syncDecision559(a,{digest:b,revision:r},base),'same');assert.equal(syncDecision559(a,{digest:c,revision:r2},base),'pull');assert.equal(syncDecision559(c,{digest:b,revision:r},base),'push');assert.equal(syncDecision559(b,{digest:c,revision:r2},base),'conflict');});

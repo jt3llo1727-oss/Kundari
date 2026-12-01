@@ -16,7 +16,7 @@ export function createRender575(config,{root=fileURLToPath(new URL('./public',im
  const json=(status,data,headers={})=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(data));};
  try{
   // Render terminates TLS and redirects HTTP. Public health is deliberately non-sensitive.
-  if(req.method==='GET'&&req.url==='/healthz')return json(200,{status:'process-ready',release:'0.57.7'});
+  if(req.method==='GET'&&req.url==='/healthz')return json(200,{status:'process-ready',release:'0.57.8'});
   if(req.headers.host!==config.hostname||req.headers['x-forwarded-proto']!=='https'||typeof req.url!=='string'||!req.url.startsWith('/')||req.url.startsWith('//'))return json(403,{error:'Acceso HTTPS requerido.'});
   const auth=typeof req.headers.authorization==='string'&&req.headers.authorization.startsWith('Basic ')?req.headers.authorization.slice(6):'';const credential=auth.length<=512?Buffer.from(auth,'base64').toString('utf8'):'';
   if(!same(credential,'kundari:'+config.password))return json(401,{error:'Beta privada. Se requiere autorización.'},{'WWW-Authenticate':'Basic realm="Kundari beta privada", charset="UTF-8"'});
@@ -29,4 +29,4 @@ export function createRender575(config,{root=fileURLToPath(new URL('./public',im
  }catch{if(!res.headersSent)json(503,{error:'Servicio no disponible.'});else res.destroy();}
  });
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{const config=renderConfig575();const s=createRender575(config);s.listen(config.port,'0.0.0.0',()=>console.log('Kundari 0.57.7 · piloto privado · '+config.mode));process.once('SIGTERM',()=>s.close(()=>process.exit(0)));}catch(e){console.error('No se inició el piloto:',e.message);process.exitCode=1;}}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{const config=renderConfig575();const s=createRender575(config);s.listen(config.port,'0.0.0.0',()=>console.log('Kundari 0.57.8 · piloto privado · '+config.mode));process.once('SIGTERM',()=>s.close(()=>process.exit(0)));}catch(e){console.error('No se inició el piloto:',e.message);process.exitCode=1;}}
