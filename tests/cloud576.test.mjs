@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash,webcrypto} from 'node:crypto';
+import {initial,makeNote} from '../public/model.js';
+import {sealBackup,verifyBackup33,backupPayload576} from '../public/reliability33.js';
+import {snapshotDigest,pilotSnapshotMeta576,archiveSnapshot,availableRevisions} from '../cloud350.mjs';
+import {syncDecision559} from '../public/sync559.js';
+if(!globalThis.crypto)Object.defineProperty(globalThis,'crypto',{value:webcrypto});
+const reorder=v=>Array.isArray(v)?v.map(reorder):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.length-b.length||a.localeCompare(b)).map(([k,x])=>[k,reorder(x)])):v;
+const fixture=()=>{const state=initial();state.notes.push(makeNote('Primer apunte'));return {state,blobs:{}};};
+const meta=(backup,revision='a'.repeat(64))=>({revision,updated:new Date().toISOString(),backup});
+test('0.57.6: browser and server verify new checksums after PostgreSQL-style key reorder',async()=>{const b=await sealBackup(fixture());const stored=reorder(JSON.parse(JSON.stringify(b)));assert.equal((await verifyBackup33(stored)).verified,true);assert.equal(snapshotDigest(stored),b.integrity33.digest);stored.state.notes[0].html='<p>Alterado</p>';await assert.rejects(verifyBackup33(stored));assert.throws(()=>snapshotDigest(stored));assert.throws(()=>pilotSnapshotMeta576(meta(stored)));});
+test('0.57.6: legacy checksum remains strict; incompatible historic snapshot visible but not marked verified',async()=>{const b=fixture();b.integrity33={algorithm:'SHA-256',digest:createHash('sha256').update(backupPayload576(b)).digest('hex')};assert.equal((await verifyBackup33(b)).verified,true);const old=meta(reorder(b));assert.throws(()=>snapshotDigest(old.backup));const m=pilotSnapshotMeta576(old);assert.equal(m.integrity,'legacy-unverified');assert.equal(m.summary.notes,1);assert.equal(m.digest,null);const current=meta(await sealBackup(fixture()),'b'.repeat(64));const archive=archiveSnapshot(current,old);assert.equal(availableRevisions(archive).length,2);assert.equal(pilotSnapshotMeta576(archive).digest,current.backup.integrity33.digest);assert.equal(pilotSnapshotMeta576(archive.history[0]).integrity,'legacy-unverified');});
+test('0.57.6: synchronization only writes on first copy or known unchanged remote; never overwrites unknown legacy or conflict',()=>{const a='a'.repeat(64),b='b'.repeat(64),c='c'.repeat(64),r='d'.repeat(64),s='e'.repeat(64);const base={local:a,remote:a,revision:r};assert.equal(syncDecision559(a,{revision:null},null),'first');assert.equal(syncDecision559(b,{revision:r,digest:a},base),'push');assert.equal(syncDecision559(a,{revision:s,digest:c},base),'pull');assert.equal(syncDecision559(b,{revision:s,digest:c},base),'conflict');assert.equal(syncDecision559(b,{revision:s,digest:c},null),'review');assert.equal(syncDecision559(a,{revision:r,digest:null,integrity:'legacy-unverified'},base),'legacy');});

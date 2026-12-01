@@ -1,3 +1,7 @@
+# Kundari 0.57.6 · Beta privada
+
+Actualización acumulativa de 0.57.5. Consulta `CAMBIOS-v0.57.6.md` para instrucciones de despliegue, pruebas y limitaciones. Se conserva el mismo proyecto y origen local `http://127.0.0.1:4173/`; en Render, `https://kundari.onrender.com`.
+
 # Kundari 0.54.6 · Paquete 03
 
 Consulta CAMBIOS-v0.54.6.md para los cambios y pruebas.
