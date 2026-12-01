@@ -1,0 +1,48 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    environment:
+      KUNDARI_DOMAIN: ${KUNDARI_DOMAIN:?Configura el dominio}
+      KUNDARI_PROXY_SECRET: ${KUNDARI_PROXY_SECRET:?Genera un secreto}
+      KUNDARI_DEPLOY_MODE: ${KUNDARI_DEPLOY_MODE:-preview}
+      KUNDARI_DATA_DIR: /var/lib/kundari
+    volumes:
+      - kundari_data:/var/lib/kundari
+    networks: [backend]
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    healthcheck:
+      test: [CMD, node, -e, "require('node:http').get('http://127.0.0.1:4173/healthz',{headers:{host:process.env.KUNDARI_DOMAIN,'x-forwarded-proto':'https','x-kundari-proxy':process.env.KUNDARI_PROXY_SECRET}},r=>{r.resume();process.exit(r.statusCode===200?0:1)}).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      KUNDARI_DOMAIN: ${KUNDARI_DOMAIN:?Configura el dominio}
+      KUNDARI_PROXY_SECRET: ${KUNDARI_PROXY_SECRET:?Genera un secreto}
+      KUNDARI_PILOT_USER: ${KUNDARI_PILOT_USER:?Configura usuario de piloto}
+      KUNDARI_PILOT_HASH: ${KUNDARI_PILOT_HASH:?Configura hash bcrypt}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    ports: ["80:80", "443:443"]
+    networks: [edge, backend]
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+networks:
+  edge: {}
+  backend:
+    internal: true
+volumes:
+  kundari_data: {}
+  caddy_data: {}
+  caddy_config: {}

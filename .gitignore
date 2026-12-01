@@ -1,0 +1,16 @@
+node_modules/
+.DS_Store
+__pycache__/
+.env
+*.log
+
+.kundari-data/
+
+.env.*
+!.env.example
+.kundari-data*/
+*.account.json
+*.snapshot.json
+sessions573.json
+
+/Kundari-v*.zip

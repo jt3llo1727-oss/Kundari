@@ -1,0 +1,3 @@
+import {networkInterfaces} from 'node:os';
+export function privateIPv4552(ip){if(typeof ip!=='string'||!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip))return false;const a=ip.split('.').map(Number);return a.every(x=>x<=255)&&(a[0]===10||(a[0]===192&&a[1]===168)||(a[0]===172&&a[1]>=16&&a[1]<=31));}
+export function lanAddress552(interfaces=networkInterfaces(),requested=''){const all=Object.entries(interfaces).flatMap(([name,values])=>(values||[]).filter(x=>!x.internal&&(x.family==='IPv4'||x.family===4)&&privateIPv4552(x.address)).map(x=>({name,address:x.address})));return requested?all.find(x=>x.address===requested)?.address:all.find(x=>x.name==='en0')?.address||all.find(x=>/^wl|^wi-fi/i.test(x.name))?.address||all[0]?.address;}

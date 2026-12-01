@@ -1,0 +1,30 @@
+# Kairumi Core · Personal Intelligence (1.0 / Kundari 0.21.2)
+
+## Inicio
+
+1. Instala y abre Ollama en tu equipo. Descarga el modelo: `ollama pull qwen2.5:3b`.
+2. En la carpeta del proyecto, ejecuta `KAIRUMI_MODEL=qwen2.5:3b npm start` en macOS o Linux. En PowerShell: `$env:KAIRUMI_MODEL='qwen2.5:3b'; npm start`.
+3. Abre http://127.0.0.1:4173/ en el mismo perfil de navegador habitual. Entra en Kairumi > Conversaciones. El estado muestra configuración, no confirma que Ollama responda; envía un mensaje para probarlo.
+4. En Memoria y privacidad, elige Desactivada (predeterminada), Sugerir recuerdos o Aprender preferencias sencillas automáticamente. Prueba: «Me gustan las tablas comparativas. Estudio Medicina.» El modo automático reconoce un conjunto pequeño de preferencias explícitas; el modelo puede sugerir citas textuales para aprobación. Abre una conversación nueva para comprobar el recuerdo. Cambia el tono cuando quieras.
+
+No se necesita una API comercial. El modelo no se distribuye con el ZIP. El modo normal `npm start` deja el motor sin configurar. Puedes seguir leyendo chats y usando los demás módulos. El chat espera la respuesta completa, no transmite tokens en tiempo real. Tras una respuesta, con memoria activa se realiza una segunda consulta opcional para proponer recuerdos; puede tardar. El botón cancelar interrumpe la espera de la interfaz; el modelo puede continuar procesando en el servidor. Las herramientas anteriores de apuntes, guías, tarjetas y exámenes siguen en Herramientas de estudio. Hablar con Kiremi usa el mismo motor y la misma memoria autorizada de Kundari, con un rol conversacional propio; no altera las notitas preprogramadas.
+
+## Datos y privacidad
+
+- Historial normal: almacenamiento local del origen del navegador (clave `kundari.kairumi.personal.v1`), separado de IndexedDB de apuntes y de copias de cuenta. No hay cifrado de extremo a extremo ni aislamiento de cuentas dentro de un mismo perfil. Usa un perfil de navegador por persona. Evita datos sensibles o institucionales. No sincroniza chats con el servidor de cuentas. Exportación JSON independiente en Memoria y privacidad; importación de ese archivo pendiente. No se guarda automáticamente ningún recuerdo libre sugerido por el modelo como memoria activa: se requiere aprobarlo. El filtro de secretos es heurístico, no una garantía; revisa también las sugerencias. Al apagar la memoria, no se recuperan recuerdos guardados ni se extraen nuevos; el historial del chat actual sigue siendo su contexto. El modo temporal no guarda historial ni memoria, no usa recuerdos o tono guardados y se pierde al salir o cambiar de chat. Los mensajes se procesan en Ollama local; no controla registros de Ollama ni de terceros. Eliminar un recuerdo no borra su texto en el historial de origen, exportaciones o copias anteriores. Eliminar una conversación también elimina recuerdos vinculados. Borrar todo el espacio local de Kundari elimina la clave de Kairumi.
+- Límites piloto: 60 chats, 100 mensajes por conversación, 150 recuerdos, mensaje de usuario 8 000 caracteres, contexto reciente hasta 14 mensajes y 25 000 caracteres, recuperación de hasta 8 recuerdos aprobados. La capacidad real de localStorage depende del navegador; exporta con frecuencia. Usa una sola pestaña para evitar conflictos de escritura. No se busca en todo el historial de conversaciones; la recuperación entre chats se basa en recuerdos aprobados y coincidencia de términos, no embeddings.
+
+## Contrato reutilizable
+
+`public/kairumi-core.js` contiene validación, preparación de mensajes, reglas simples, extracción verificable de citas y selección de recuerdos con alcance de aplicación. No depende de Kundari UI ni del navegador. `kairumi-server.mjs` es el adaptador Ollama, separado del core y con destino fijo al loopback. `public/kairumi-personal.js` contiene la interfaz y almacenamiento piloto de Kundari. No copiar la base local a Kaedari: implementar adaptador de identidad, permisos y almacenamiento propio.
+
+API piloto local (mismo origen, POST JSON con Origin, host loopback):
+- `GET /api/kairumi/status`: `{configured,model,provider}`.
+- `POST /api/kairumi/chat`: `{app:'kundari'|'kaedari'|'general',messages:[{role:'user'|'assistant',content}],temporary:boolean,memories:string[],tone:string,companion:boolean}`. Retorna `{text,model,truncated}`. Los recuerdos se envían como datos de contexto, no mensajes de sistema. Modo temporal descarta recuerdos y tono en el servidor.
+- `POST /api/kairumi/memory`: `{text}`. Retorna `{items:[{category,text}]}`. Las citas deben aparecer literalmente en el mensaje; el cliente exige revisión salvo las reglas locales de preferencias predeterminadas.
+- `POST /api/kairumi/generate`: contrato anterior sin cambios.
+
+El identificador de app es solo contexto, **no autorización**. No desplegar este piloto como servicio comercial. Kaedari aún no está conectado. Para una infraestructura compartida se necesitan cuentas verificadas, control de acceso por usuario y espacio del lado servidor, aislamiento de datos, consentimiento granular, almacenamiento cifrado, borrado, auditoría y políticas de retención. La selección de recuerdos del core contempla ámbitos compartidos, pero el piloto de Kundari guarda todos en el ámbito local de la aplicación. No hay memoria compartida activa, conexión externa, búsqueda web, voz, visión, acceso automático a documentos, acciones de escritura, ni sugerencias proactivas generativas. Ollama puede reemplazarse por otro adaptador con el mismo contrato; no se ha implementado un proveedor adicional.
+
+## Actualización v0.29 de Kundari
+Consulta `PRUEBAS-v0.29.md` para el estado vigente: diagnóstico local `/api/kairumi/health`, instrucciones persistentes de conversación, renderizado seguro de respuestas y creación revisable de material de estudio. El contrato acepta también los contextos Kynari y Kiyari, sin conexión efectiva entre aplicaciones. El adaptador de Ollama, las opciones de visión y búsqueda ya existentes conservan sus requisitos de configuración. Esta entrega no reemplaza ni integra el repositorio independiente de KAIRUMI Core.

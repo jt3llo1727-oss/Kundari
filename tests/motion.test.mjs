@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {petMotionPrefs,motionBounds,advancePet} from '../public/pet-motion.js';
+import {initial,validBackup} from '../public/model.js';
+import {readFile} from 'node:fs/promises';
+test('perfiles antiguos conservan datos y reciben movimiento por defecto',()=>{const s=initial();delete s.profile.petMotion;delete s.profile.petSize;assert.ok(validBackup(s));assert.deepEqual(petMotionPrefs(s.profile),{mode:'walk',size:96});});
+test('valores guardados y límites de tamaño',()=>{assert.deepEqual(petMotionPrefs({petMotion:'fixed',petSize:200}),{mode:'fixed',size:144});assert.deepEqual(petMotionPrefs({petMotion:'hidden',petSize:20}),{mode:'hidden',size:64});});
+test('desplazamiento y giro en ambos extremos',()=>{const b={minX:10,maxX:300};assert.deepEqual(advancePet(150,-1,1,b),{x:107,direction:-1,edge:false});assert.deepEqual(advancePet(15,-1,1,b),{x:10,direction:1,edge:true});assert.deepEqual(advancePet(295,1,1,b),{x:300,direction:-1,edge:true});});
+test('límites escritorio y móvil',()=>{assert.deepEqual(motionBounds(1200,800,96,false,224),{minX:236,maxX:1092,minY:8,maxY:684});assert.deepEqual(motionBounds(390,844,96,true),{minX:12,maxX:282,minY:8,maxY:660});});
+test('módulo de animación incluido en caché offline',async()=>{assert.match(await readFile(new URL('../public/sw.js',import.meta.url),'utf8'),/'pet-motion.js'/);});
+import {behaviorPrefs,percentToSize} from '../public/pet-motion.js';
+test('nombre por defecto Kiremi y tamaño configurable',()=>{assert.equal(initial().profile.petName,'Kiremi');assert.equal(percentToSize(45),100);assert.equal(behaviorPrefs({...initial().profile,petName:'Terry'}).mode,'walk');});
+test('preferencias individuales desactivables',()=>{const p=behaviorPrefs({petMotion:'hidden',petClimb:false,petJump:false,petInteract:false,petSound:false,petFocus:false,petEnergy:'Tranquilo'});assert.equal(p.mode,'hidden');for(const k of ['climb','jump','interact','sound','focus'])assert.equal(p[k],false);assert.equal(p.energy,'Tranquilo');});
+test('sin botón flotante; ajustes centralizados',async()=>{const src=await readFile(new URL('../public/pet-motion.js',import.meta.url),'utf8');assert.doesNotMatch(src,/class="kiremi-pause"/);const app=await readFile(new URL('../public/app.js',import.meta.url),'utf8');assert.match(app,/id="pet-settings"/);assert.doesNotMatch(app,/pet-terry|Aplicar perfil Terry/);});

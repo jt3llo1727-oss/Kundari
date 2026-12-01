@@ -1,0 +1,26 @@
+{
+  "duration": 31.758004535147393,
+  "segments": [
+    {
+      "id": "s1",
+      "start": 0,
+      "end": 10.599,
+      "text": "El repaso activo consiste en intentar recordar una idea sin mirar el apunte. Cierra el documento y explica el concepto con tus propias palabras.",
+      "speaker": "Guía Kundari"
+    },
+    {
+      "id": "s2",
+      "start": 10.599,
+      "end": 20.379,
+      "text": "Después, abre la fuente y compara tu respuesta con el texto original. Identifica lo que recordaste y aquello que necesitas revisar.",
+      "speaker": "Guía Kundari"
+    },
+    {
+      "id": "s3",
+      "start": 20.379,
+      "end": 31.758,
+      "text": "Vuelve a intentar la pregunta después de un intervalo. En Kundari puedes practicar con Apuntes vivos, escuchar una clase y regresar al fragmento que necesitas.",
+      "speaker": "Guía Kundari"
+    }
+  ]
+}

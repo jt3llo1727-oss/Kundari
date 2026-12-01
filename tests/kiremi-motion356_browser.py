@@ -1,0 +1,21 @@
+"""Isolated Chromium renderer test, with real transparent atlases."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import base64, sys
+root=Path(__file__).resolve().parents[1]/'public'
+files=['companion366.js','kiremi-redesign-data351.js','kiremi-life347.js','kiremi-redesign351.js','kiremi-polish352.js','kiremi-motion353.js','kiremi-motion354.js','kiremi-motion356.js']
+assets={str(f.relative_to(root)):'data:image/png;base64,'+base64.b64encode(f.read_bytes()).decode() for f in (root/'assets/mascotas').glob('polish-*-atlas.png')}
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage']);page=b.new_page(viewport={'width':1050,'height':740});page.set_content('<main style="font:16px system-ui;max-width:940px;margin:auto;color:#342b26"><h1>Kiremi · Gentle Motion</h1><p>Prueba aislada · motor 2D, pausa y reanudación de acciones</p><div id="stage" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px"></div></main>');errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ page.evaluate('''async ({files,assets})=>{const prop=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{...prop,set(v){prop.set.call(this,assets[v]||v)}});const urls={};for(const [name,source] of files){let src=source.replace(/(['"])[.]\\/([^'"]+)\\1/g,(m,q,name)=>q+(urls[name]||'./'+name)+q);urls[name]=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));}window.m=await import(urls['kiremi-motion356.js']);window.rigs=[];for(const pet of ['Hurón','Mapache','Camaleón','Dinosaurio']){const panel=document.createElement('section');panel.style.cssText='background:#f4efe8;border:1px solid #ddd2c5;border-radius:14px;padding:10px;text-align:center';panel.innerHTML='<h3 style="margin:4px">'+pet+'</h3><div style="height:235px"></div>';document.querySelector('#stage').append(panel);const host=panel.lastChild;const rig=m.createRedesignPet(host,pet,{pet});host.firstChild.style.cssText='width:270px;height:225px;object-fit:contain';window.rigs.push(rig);}window.t=setInterval(()=>rigs.forEach(r=>r.update('auto')),35);}''',{'files':[(f,(root/f).read_text()) for f in files],'assets':assets})
+ page.wait_for_function('document.querySelectorAll("canvas[data-frame]").length===4',timeout=15000);assert page.evaluate('Array.from(document.querySelectorAll("canvas")).every(c=>c.getContext("2d").getImageData(0,0,1,1).data[3]===0)');page.wait_for_timeout(1300);page.evaluate('clearInterval(window.t);rigs.forEach(r=>r.update("still"))');frames=page.locator('canvas').evaluate_all('els=>els.map(e=>e.dataset.frame)');page.wait_for_timeout(200);page.evaluate('rigs.forEach(r=>r.update("still"))');assert frames==page.locator('canvas').evaluate_all('els=>els.map(e=>e.dataset.frame)');assert not errors,errors
+ # Exercise real preview players and verify pixel-perfect pause, then frame progression.
+ page.evaluate("()=>{window.previews=[];for(const [i,pet] of ['Hurón','Mapache','Camaleón','Dinosaurio'].entries()){const panel=document.querySelectorAll('#stage section')[i];const host=panel.lastChild;host.replaceChildren();const c=document.createElement('canvas');c.style.cssText='width:270px;height:225px;object-fit:contain';host.append(c);previews.push({pet,c});m.previewRedesign(pet,'walk',c,{pet});}}")
+ page.wait_for_function('previews.every(p=>p.c.dataset.frame!==undefined)',timeout=10000)
+ page.wait_for_timeout(350);page.evaluate("previews.forEach(({pet,c})=>m.previewRedesign(pet,'pause',c,{pet}))")
+ frozen=page.evaluate('previews.map(p=>p.c.toDataURL())');page.wait_for_timeout(500);assert frozen==page.evaluate('previews.map(p=>p.c.toDataURL())')
+ page.evaluate("previews.forEach(({pet,c})=>m.previewRedesign(pet,'resume',c,{pet}))")
+ page.wait_for_function('(frozen)=>previews.every((p,i)=>p.c.toDataURL()!==frozen[i])',arg=frozen,timeout=5000)
+ page.evaluate("previews.forEach(({pet,c})=>m.previewRedesign(pet,'idle',c,{pet}))")
+ page.wait_for_timeout(600);assert not errors,errors
+ if len(sys.argv)>1:page.screenshot(path=sys.argv[1]);b.close();print('PASS: cuatro atlas reales, fondo transparente, congelación de fotogramas, sin errores JS')

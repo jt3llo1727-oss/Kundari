@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {catalog,allFonts,searchFonts,toggleFavorite,fontStack,isFontFile,validImportedFont} from '../public/fonts.js';
+test('25 alias únicos y cinco lenguas',()=>{assert.equal(catalog.length,25);assert.equal(new Set(catalog.map(f=>f.id)).size,25);assert.equal(new Set(catalog.map(f=>f.name)).size,25);assert.equal(new Set(catalog.map(f=>f.language)).size,5)});
+test('busca sin acentos, por lengua y nombre técnico',()=>{assert.equal(searchFonts(catalog,{query:'noxu'})[0].name,'Noxú');assert.equal(searchFonts(catalog,{query:'nahuatl'}).length,3);assert.equal(searchFonts(catalog,{query:'trebuchet'})[0].name,'Citlalin')});
+test('favoritas y filtros',()=>{const f=toggleFavorite([], 'f8');assert.deepEqual(searchFonts(catalog,{favorites:f,onlyFavorites:true}).map(x=>x.name),['Citlalin']);assert.deepEqual(toggleFavorite(f,'f8'),[]);assert.equal(searchFonts(catalog,{category:'Manuscritas'}).length,4)});
+test('familia técnica y respaldo',()=>assert.equal(fontStack(catalog[7]),'Trebuchet MS, sans-serif'));
+test('cabeceras TTF y OTF',()=>{assert.equal(isFontFile(Uint8Array.from([0,1,0,0,0,0,0,0,0,0,0,0])),true);assert.equal(isFontFile(new Uint8Array(12)),false)});
+test('importación local saneada',()=>{const f={id:'KundariLocal-abc',name:'Mi fuente',original:'m.ttf',data:'data:application/octet-stream;base64,AAAA'};assert.ok(validImportedFont(f));assert.equal(allFonts([f]).length,26);assert.equal(allFonts([{...f,id:'<script>'}]).length,25)});

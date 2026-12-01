@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {searchLessons} from '../public/first-experience.js';import {officialResources} from '../public/market-model.js';
+const app=fs.readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
+test('new help lessons explain actual modes and tooltip behavior',()=>{assert.ok(searchLessons('modalidad').some(l=>l.id==='sheet316'));assert.ok(searchLessons('cursor').some(l=>l.id==='tools316'));assert.ok(searchLessons('tipografía').some(l=>l.id==='appearance316'));});
+test('subject form has no global strip action',()=>{const f=app.slice(app.indexOf('function folderDialog('),app.indexOf('\n',app.indexOf('function folderDialog(')));assert.ok(!f.includes('name="all"'));assert.ok(!f.includes("d.has('all')"));});
+test('formula template remains editable and includes example',()=>{const html=officialResources[4].documents[0].html;assert.match(html,/v = d \/ t/);assert.match(html,/60 km\/h/);assert.match(html,/data-k33/);});

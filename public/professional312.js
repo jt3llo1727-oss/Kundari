@@ -1,0 +1,6 @@
+// Small pure helpers; no changes to document storage schema.
+export function openTabs312(ids,notes,id){const valid=new Set(notes.map(n=>n.id));return [...new Set([...(Array.isArray(ids)?ids:[]).filter(x=>valid.has(x)),id])].filter(x=>valid.has(x)).slice(-12);}
+export function reference312(value,notes,files,current){if(!value||typeof value.id!=='string')return null;const list=value.kind==='note'?notes:value.kind==='file'?files:[];if(value.kind==='note'&&value.id===current)return null;const item=list.find(x=>x.id===value.id);return item?{kind:value.kind,id:item.id,mode:value.mode==='floating'?'floating':'split',item}:null;}
+export function filePreview312(file){const t=String(file?.type||'').toLowerCase(),n=String(file?.name||'').toLowerCase();if(t==='application/pdf'||n.endsWith('.pdf'))return 'pdf';if(/^image\/(png|jpeg|webp|gif|bmp|avif)$/.test(t)||/\.(png|jpe?g|webp|gif|bmp|avif)$/.test(n))return 'image';if(t==='text/plain'||/\.(txt|md|csv|log)$/.test(n))return 'text';return 'unsupported';}
+export function selectedNotes312(notes,ids){const wanted=new Set(ids);return notes.filter(n=>wanted.has(n.id));}
+export function combinedText312(notes,convert){return notes.map(n=>`# ${String(n.title||'Sin título').replace(/[\r\n]+/g,' ')}\n\n${convert(n.html||'')}`).join('\n\n---\n\n')+'\n';}

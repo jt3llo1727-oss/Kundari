@@ -1,0 +1,8 @@
+# Kundari 0.53.8
+Actualización acumulativa de 0.53.7. Conserva el origen local y el almacenamiento anterior.
+- Editor: pestañas integradas en el encabezado superior de escritorio y desplazables horizontalmente; selector de apuntes en la barra móvil, cierre y arrastre de pestañas en escritorio. Se mantiene la distribución de herramientas y el contador fijo.
+- Biblioteca: apartados plegables de apuntes sin carpeta y recientes en la barra lateral; agrupación de apuntes por materia; se retiran los dos apartados redundantes del cuerpo de Mis colecciones. Se conservan notas y colecciones.
+- Guía: capa oscura con recorte y contorno, explicación, navegación, omisión y reinicio. Restablecimiento explícito al borrar datos. Inicio automático tras bienvenida y primera visita a módulos incluidos. Si un elemento no está visible, se utiliza un encabezado accesible de la sección.
+- Comunidad: pestañas repartidas a lo ancho; perfiles del catálogo y seguir/dejar de seguir localmente, filtro Siguiendo. Los autores importados se agrupan por nombre, no por identidad verificada. No hay seguidores entre cuentas reales, notificaciones remotas ni servidor social.
+- 30 plantillas oficiales: jerarquía tipográfica refinada, áreas de práctica específicas y editables para cada diseño, con tablas, recuadros o columnas. Se conservan los bloques nativos originales, identificadores y plantillas adquiridas. Es una mejora del catálogo existente, no una reconstrucción total de los 30 diseños.
+- Pruebas: Node y Chromium aislado con almacenamiento simulado. No se han validado todos los módulos en Safari, dispositivos físicos ni cuentas reales. El sitio público no se actualiza con este ZIP.

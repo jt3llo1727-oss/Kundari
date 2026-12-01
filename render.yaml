@@ -1,0 +1,17 @@
+# Optional Blueprint. Review before creating any service; use only the Free plan.
+services:
+  - type: web
+    name: kundari-beta
+    runtime: node
+    plan: free
+    buildCommand: npm install --ignore-scripts --no-audit --no-fund
+    startCommand: npm run start:render
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: KUNDARI_CLOUD_MODE
+        value: preview
+      - key: KUNDARI_PILOT_PASSWORD
+        sync: false

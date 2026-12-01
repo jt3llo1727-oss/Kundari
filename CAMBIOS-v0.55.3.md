@@ -1,0 +1,6 @@
+# Kundari 0.55.3 · Paquete 10: integración con Kiremi
+- Acompáñame, dentro del chat existente: sugerencias locales bajo petición a partir del número de tareas, próximos exámenes y tarjetas pendientes. Los accesos abren el planificador, Estudio, Concentración o Ayuda. No inicia ni guarda acciones automáticamente; no envía información al motor. Conserva las mascotas y el motor existentes.
+- Diagnóstico del chat: diferencia la vista móvil HTTP restringida, servidor inaccesible, motor sin configurar, Ollama inaccesible y modelo ausente. No simula respuestas de IA.
+- En Mac, abrir http://127.0.0.1:4173/ (no la IP Wi-Fi). Si Ollama está instalado y abierto, comprobar `ollama list`, descargar `ollama pull qwen2.5:3b` si falta y reiniciar Kundari con `KAIRUMI_MODEL=qwen2.5:3b npm run start:cel`. Sin IA, usar `npm run start:cel`. El modelo no se incluye. No exponer Ollama ni Kundari en Internet.
+- En iPhone, abrir la URL que imprime start:cel y continuar sin cuenta. La IA y las cuentas remotas siguen bloqueadas en HTTP; no hay sincronización. Para habilitarlas se requiere una arquitectura segura y autenticación, no desactivar las protecciones.
+- No borres datos de Safari. Haz respaldo previo a actualizar; conserva el mismo origen y perfil. Pagos no activados.

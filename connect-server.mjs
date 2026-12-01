@@ -1,0 +1,37 @@
+// Single-process pilot, shared only by accounts connected to this server.
+import {randomUUID,createHash,timingSafeEqual} from 'node:crypto';
+import {join} from 'node:path';
+import {quote,voiceCategories,voiceStatuses,appNames} from './public/connect-model.js';
+import {decodePackage,encodePackage} from './public/market-model.js';
+const fail=(status,message)=>Object.assign(Error(message),{status});
+const clean=(s,max)=>typeof s==='string'?s.trim().slice(0,max):'';
+const required=(s,n)=>{const v=clean(s,n);if(!v)throw fail(400,'Completa los campos obligatorios.');return v;};
+const digest=s=>createHash('sha256').update(s).digest('hex');
+const now=()=>new Date().toISOString();
+const safeQuote=(kind,seats)=>{try{return quote(kind,Number(seats));}catch(e){throw fail(400,e.message);}};
+export function createConnect({root,readJSON,atomic,serial,body,send,adminToken=process.env.KUNDARI_ADMIN_TOKEN||''}){
+ const file=join(root,'connect-v1.json');const read=async()=>await readJSON(file)||{ideas:[],orgs:[],quotes:[],resources:[]};
+ return async(req,res,path,user)=>{if(!path.startsWith('/api/account/connect/'))return false;const route=path.slice('/api/account/connect/'.length),me=user.id;
+ const admin=adminToken.length>=24&&typeof req.headers['x-kundari-admin']==='string'&&timingSafeEqual(Buffer.from(digest(adminToken)),Buffer.from(digest(req.headers['x-kundari-admin'])));
+ const isAdmin=()=>{if(!admin)throw fail(403,'Se requiere acceso administrativo.');};
+ const view=(db)=>({ideas:db.ideas.filter(x=>x.public||x.owner===me||admin).map(x=>({id:x.id,app:x.app,title:x.title,description:x.description,category:x.category,status:x.status,response:x.response,updated:x.updated,public:x.public,wantsPublic:x.owner===me||admin?x.wantsPublic:undefined,votes:x.votes.length,voted:x.votes.includes(me),mine:x.owner===me})).sort((a,b)=>b.votes-a.votes),orgs:db.orgs.filter(x=>x.members.some(m=>m.id===me&&m.accepted!==false)).map(x=>({id:x.id,name:x.name,kind:x.kind,seats:x.seats,created:x.created,members:x.members.filter(m=>m.accepted!==false||x.members.some(o=>o.id===me&&o.role==='owner')).map(m=>({email:m.email,role:m.role,self:m.id===me,accepted:m.accepted!==false}))})),invitations:db.orgs.filter(x=>x.members.some(m=>m.id===me&&m.accepted===false)).map(x=>({id:x.id,name:x.name,kind:x.kind})),quotes:db.quotes.filter(x=>x.owner===me||admin).map(({owner,...x})=>x),resources:db.resources.filter(x=>x.status==='published'||x.owner===me||admin).map(({packageText,owner,...x})=>({...x,mine:owner===me})),admin});
+ if(req.method==='GET'&&route==='overview'){send(res,200,view(await read()));return true;}
+ if(req.method==='GET'&&route.startsWith('resource/')){const x=(await read()).resources.find(x=>x.id===route.slice(9));if(!x||!(x.status==='published'||x.owner===me||admin))throw fail(404,'Recurso no disponible.');send(res,200,{packageText:x.packageText});return true;}
+ if(req.method!=='POST')throw fail(405,'Método no permitido.');const p=await body(req,route==='publish'?7*1024*1024:16000);if(!p||typeof p!=='object'||Array.isArray(p))throw fail(400,'Datos inválidos.');
+ await serial('connect-v1',async()=>{const db=await read();let result={};const idea=()=>{const x=db.ideas.find(x=>x.id===p.id);if(!x)throw fail(404,'Propuesta no encontrada.');return x;};const org=()=>{const x=db.orgs.find(x=>x.id===p.org);if(!x||!x.members.some(m=>m.id===me&&m.role==='owner'))throw fail(403,'Solo el propietario administra esta organización.');return x;};
+ switch(route){
+ case 'idea':{if(db.ideas.length>=2000||db.ideas.filter(x=>x.owner===me).length>=100)throw fail(429,'Límite de propuestas alcanzado.');if(p.consent!==true||!voiceCategories.includes(p.category)||!appNames.includes(p.app))throw fail(400,'Confirma el envío y selecciona una categoría y aplicación.');const x={id:randomUUID(),owner:me,app:p.app,category:p.category,title:required(p.title,120),description:required(p.description,3000),public:false,wantsPublic:p.public===true,votes:[],status:'Recibida',response:'',updated:now()};db.ideas.push(x);result={id:x.id};break;}
+ case 'vote':{const x=idea();if(!x.public)throw fail(403,'Propuesta aún no publicada.');if(typeof p.voted!=='boolean')throw fail(400,'Voto inválido.');x.votes=x.votes.filter(v=>v!==me);if(p.voted)x.votes.push(me);break;}
+ case 'moderate':{isAdmin();const x=idea();if(!voiceStatuses.includes(p.status))throw fail(400,'Estado inválido.');if(p.public===true&&!x.wantsPublic)throw fail(403,'El autor no autorizó publicación.');x.public=p.public===true;x.status=p.status;x.response=clean(p.response,1000);x.updated=now();break;}
+ case 'org-create':{if(db.orgs.filter(x=>x.members.some(m=>m.id===me&&m.role==='owner')).length>=10)throw fail(429,'Límite de organizaciones.');const q=safeQuote(p.kind,p.seats);const x={id:randomUUID(),name:required(p.name,100),kind:q.kind,seats:q.seats,members:[{id:me,email:user.email,role:'owner'}],created:now()};db.orgs.push(x);break;}
+ case 'org-add':{const x=org(),email=required(p.email,254).toLowerCase(),id=digest(email);if(!['admin','member'].includes(p.role))throw fail(400,'Rol inválido.');if(!await readJSON(join(root,id+'.account.json')))throw fail(404,'La cuenta todavía no existe en este servidor.');if(x.members.some(m=>m.id===id))throw fail(409,'Ya pertenece a la organización.');if(x.members.length>=x.seats)throw fail(409,'No hay licencias disponibles.');x.members.push({id,email,role:p.role,accepted:false});break;}
+ case 'org-invite':{const x=db.orgs.find(x=>x.id===p.org),m=x?.members.find(m=>m.id===me&&m.accepted===false);if(!m||typeof p.accept!=='boolean')throw fail(404,'Invitación no disponible.');if(p.accept)m.accepted=true;else x.members=x.members.filter(m=>m.id!==me);break;}
+ case 'org-remove':{const x=org(),email=required(p.email,254).toLowerCase();if(x.members.some(m=>m.email===email&&m.role==='owner'))throw fail(400,'No puedes quitar al propietario.');x.members=x.members.filter(m=>m.email!==email);break;}
+ case 'quote':{if(db.quotes.filter(x=>x.owner===me).length>=30)throw fail(429,'Límite de solicitudes.');if(p.consent!==true)throw fail(400,'Confirma el envío.');const q=safeQuote(p.kind,p.seats);db.quotes.push({id:randomUUID(),owner:me,contact:user.email,name:required(p.name,100),...q,status:'Recibida',response:'',created:now()});break;}
+ case 'quote-reply':{isAdmin();const x=db.quotes.find(x=>x.id===p.id);if(!x)throw fail(404,'Solicitud no encontrada.');if(!['Recibida','En revisión','Respondida','Cerrada'].includes(p.status))throw fail(400,'Estado inválido.');x.status=p.status;x.response=clean(p.response,1000);break;}
+ case 'publish':{if(p.consent!==true)throw fail(400,'Confirma que tienes permiso de compartir el recurso.');if(db.resources.length>=200||db.resources.filter(x=>x.owner===me).length>=10)throw fail(429,'Límite de recursos.');let r;try{r=decodePackage(p.packageText);}catch(e){throw fail(400,e.message);}if(r.price!==0)throw fail(400,'Solo recursos gratuitos en el piloto.');db.resources.push({id:randomUUID(),owner:me,title:r.title,author:r.author,description:r.description,kind:r.kind,status:'pending',packageText:encodePackage(r),created:now()});break;}
+ case 'resource-moderate':{isAdmin();const x=db.resources.find(x=>x.id===p.id);if(!x||!['pending','published','rejected'].includes(p.status))throw fail(400,'Recurso o estado inválido.');x.status=p.status;break;}
+ default:throw fail(404,'Ruta no disponible.');}
+ await atomic(file,db);send(res,200,{...result,...view(db)});});return true;
+ };
+}

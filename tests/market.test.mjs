@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {cleanResource,encodePackage,decodePackage,marketState,filterResources,exampleResources} from '../public/market-model.js';
+const note={kind:'note',title:'Guía',author:'Alias',documents:[{title:'Nota',html:'<p>Hola</p>',id:'private',audio:'secret'}],profile:{secret:1},price:0};
+test('se exporta solo información explícita del recurso',()=>{const r=decodePackage(encodePackage(note));assert.deepEqual(r.documents,[{title:'Nota',html:'<p>Hola</p>'}]);assert.equal(r.profile,undefined);});
+test('paquetes incompatibles y precios inválidos se rechazan',()=>{assert.throws(()=>decodePackage('{}'));assert.throws(()=>cleanResource({...note,price:-1}));assert.throws(()=>cleanResource({...note,price:1.123}));});
+test('se limita el número de documentos',()=>assert.throws(()=>cleanResource({...note,kind:'collection',documents:Array(21).fill(note.documents[0])}))); 
+test('tarjetas exportadas no incluyen historial',()=>{const r=cleanResource({kind:'deck',title:'T',author:'A',cards:[{front:'P',back:'R',due:123,noteId:'private'}]});assert.deepEqual(r.cards,[{front:'P',back:'R'}]);});
+test('stickers solo admiten raster embebido',()=>{const r={kind:'sticker',title:'T',author:'A'};assert.throws(()=>cleanResource({...r,image:'https://example.com/a.png'}));assert.throws(()=>cleanResource({...r,image:'data:image/svg+xml;base64,AAAA'}));assert.equal(cleanResource({...r,image:'data:image/png;base64,AAAA'}).kind,'sticker');});
+test('filtros por acentos, tipo y precio',()=>{assert.equal(filterResources(exampleResources,{query:'guia',kind:'template',free:true}).length,1);assert.equal(filterResources(exampleResources,{free:true}).length,3);});
+test('migración no altera notas anteriores',()=>{const s={notes:[{id:'a'}]};assert.deepEqual(marketState(s).resources,[]);assert.equal(s.notes[0].id,'a');});

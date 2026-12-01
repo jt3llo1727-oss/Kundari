@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {audioTime,normalizeAudio,parseSubtitles,subtitleText,transcriptText,elapsedRecording,findAudio} from '../public/audio-model.js';
+test('horas y milisegundos correctamente',()=>{assert.equal(audioTime(3661.25,true),'01:01:01.250');assert.equal(audioTime(61),'01:01');});
+test('migración de grabación anterior conserva texto y nombre',()=>{const a=normalizeAudio({name:'Clase.m4a',transcript:'Texto previo'});assert.equal(a.title,'Clase.m4a');assert.equal(a.transcript,'Texto previo');assert.deepEqual(a.markers,[]);});
+test('marcadores se ordenan, tiempos inválidos se acotan',()=>{const a=normalizeAudio({markers:[{time:50,label:'Segundo'},{time:-4,label:'Primero'}]});assert.deepEqual(a.markers.map(x=>x.time),[0,50]);});
+test('importación SRT/VTT y preservación de tiempos',()=>{const x=parseSubtitles('1\r\n00:00:01,250 --> 00:00:04,000\r\nTexto\r\n\r\n2\r\n00:00:05,000 --> 00:00:07,000\r\nOtro');assert.equal(x.length,2);assert.equal(x[0].start,1.25);assert.equal(parseSubtitles(subtitleText(x,'vtt'))[1].text,'Otro');assert.equal(parseSubtitles(subtitleText(x,'srt'))[0].end,4);});
+test('rechaza intervalo invertido',()=>assert.equal(parseSubtitles('00:00:04.000 --> 00:00:01.000\nX').length,0));
+test('reloj excluye pausas',()=>{assert.equal(elapsedRecording(1000,6000,1000,10000),4);assert.equal(elapsedRecording(1000,0,3000,10000),6);});
+test('texto y segmentos se conservan en exportación',()=>assert.equal(transcriptText({transcript:'Anotación',segments:[{start:2,end:3,text:'Hola'}]}),'Anotación\n\n[00:02] Hola'));
+test('búsqueda de materia y contenido',()=>{const a=[{id:'1',category:'Cardio',transcript:'Ciclo cardíaco'},{id:'2',category:'Neuro',transcript:'ciclo'}];assert.deepEqual(findAudio(a,'ciclo','Cardio').map(x=>x.id),['1']);});

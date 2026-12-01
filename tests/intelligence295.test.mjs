@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {cleanBrief,mergeContext,prepareNoteAction,validateAppend} from '../public/intelligence295.js';
+import {cleanPersonal,blankPersonal} from '../public/kairumi-core.js';
+const notes=[{id:'a',title:'Original',html:'<p>Intacto</p>',mode:'paged'}];
+test('create plan validates target folder, title and mode and escapes HTML',()=>{const p=prepareNoteAction({kind:'create',title:'Guía',folder:'f',mode:'vertical',text:'## Tema\n<script>alert(1)</script>'},notes,[{id:'f'}]);assert.equal(p.mode,'vertical');assert.match(p.html,/&lt;script&gt;/);assert.throws(()=>prepareNoteAction({...p,mode:'other'},notes,[{id:'f'}]));assert.throws(()=>prepareNoteAction({...p,folder:'missing'},notes,[]));});
+test('append plan detects changes in original target',()=>{const p=prepareNoteAction({kind:'append',target:'a',text:'Nuevo'},notes,[]);assert.equal(validateAppend(p,notes),notes[0]);assert.throws(()=>validateAppend(p,[{...notes[0],html:'modificado'}]));assert.throws(()=>validateAppend(p,[]));assert.equal(notes[0].html,'<p>Intacto</p>');});
+test('context merge does not silently truncate sources',()=>{assert.equal(mergeContext('A','B'),'A\n\nB');assert.throws(()=>mergeContext('x'.repeat(9999),'Y'));assert.equal(cleanBrief('x'.repeat(4000)).length,3000);});
+test('personal data migration retains brief and truncated response marker',()=>{const d=blankPersonal();d.chats=[{id:'1',title:'Chat',brief:'Proyecto',messages:[{role:'assistant',content:'Corte',truncated:true}]}];assert.equal(cleanPersonal(d).chats[0].brief,'Proyecto');assert.equal(cleanPersonal(d).chats[0].messages[0].truncated,true);delete d.chats[0].brief;assert.equal(cleanPersonal(d).chats[0].brief,'');});

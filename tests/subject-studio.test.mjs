@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {subjectPalettes,subjectPrefs,subjectColor} from '../public/subject-studio.js';
+import {initial,makeNote,validBackup} from '../public/model.js';
+import {freshWorkspace} from '../public/first-experience.js';
+import {readFile} from 'node:fs/promises';
+test('eight valid palettes with independent background and foreground',()=>{assert.equal(subjectPalettes.length,8);for(const [,bg,ink] of subjectPalettes){assert.equal(subjectColor(bg,''),bg);assert.equal(subjectColor(ink,''),ink);assert.notEqual(bg,ink);}});
+test('subject metadata safely validates logo, text, style, height and color',()=>{assert.deepEqual(subjectPrefs({style:'bad',height:'bad',ink:'url(test)',logo:'https://example.com/logo.svg',description:'  My subject  '}),{fontId:'',description:'My subject',style:'editorial',height:'auto',emoji:'',logo:'',ink:'#782d40'});const logo='data:image/png;base64,AAAA';assert.deepEqual(subjectPrefs({description:'Notes',style:'minimal',height:'tall',emoji:'✨',logo,ink:'#123456'}),{fontId:'',description:'Notes',style:'minimal',height:'tall',emoji:'✨',logo,ink:'#123456'});assert.equal(subjectPrefs({logo:'data:image/svg+xml;base64,AAAA'}).logo,'');});
+test('existing subject and linked notes remain valid in unchanged storage schema',()=>{const s=initial();s.folders.push({id:'f1',name:'Historia'});s.notes.push(makeNote('Apuntes','f1'));const note=structuredClone(s.notes[0]);s.folders[0].subjectStudio=subjectPrefs({height:'short',emoji:'📚'});assert.ok(validBackup(s));assert.deepEqual(s.notes[0],note);assert.equal(s.folders[0].id,'f1');assert.equal(freshWorkspace(initial).folders.length,0);});
+test('subject studio is cached and welcome integrated in existing view',async()=>{const app=await readFile(new URL('../public/app.js',import.meta.url),'utf8'),sw=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');assert.match(app,/if\(!parent&&!notebookRoots\(state\.folders\)\.length\)return subjectWelcome\(\)/);assert.match(app,/Crear materia/);assert.match(sw,/subject-studio\.js/);});

@@ -1,0 +1,7 @@
+**
+!*.mjs
+!package.json
+!public/
+!public/**
+!deploy/
+!deploy/Dockerfile

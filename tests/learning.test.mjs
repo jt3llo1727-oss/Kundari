@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {learningData,citation,rectangle,nextOcclusion,treeLayout,wavClip} from '../public/learning-model.js';
+test('learning preserves existing state',()=>{const s={notes:[{id:'n'}]};assert.equal(learningData(s),learningData(s));assert.equal(s.notes.length,1);});
+test('citations preserve entered metadata',()=>{const r={authors:'García, A.',title:'Estudio',year:'2020',doi:'10.1234/example'};assert.equal(citation(r),'García, A. (2020). Estudio. https://doi.org/10.1234/example');assert.match(citation(r,'vancouver'),/Estudio\. 2020\./);});
+test('rectangle clamps coordinates',()=>assert.deepEqual(rectangle({x:80,y:-2},{x:10,y:120}),{x:10,y:0,w:70,h:100}));
+test('occlusion scheduling',()=>{assert.equal(nextOcclusion({},false,0).due,600000);assert.equal(nextOcclusion({days:3},true,0).due,6*86400000);});
+test('tree positions child and siblings',()=>{const t=treeLayout([{id:'a',parent:''},{id:'b',parent:'a'},{id:'c',parent:'a'}]);assert.equal(t.length,3);assert.ok(t.find(x=>x.id==='b').x>t.find(x=>x.id==='a').x);assert.notEqual(t.find(x=>x.id==='b').y,t.find(x=>x.id==='c').y);});
+test('WAV clip has real PCM frames and correct header',()=>{const buf={sampleRate:4,numberOfChannels:1,length:4,getChannelData:()=>[-1,0,.5,1]};const bytes=wavClip(buf,.25,.75),v=new DataView(bytes);assert.equal(bytes.byteLength,48);assert.equal(v.getUint32(40,true),4);assert.equal(v.getInt16(44,true),0);assert.equal(v.getInt16(46,true),16383);assert.throws(()=>wavClip(buf,1,0));});

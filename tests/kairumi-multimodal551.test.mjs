@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {audioAttachment551,transcript551} from '../public/kairumi-multimodal551.js';
+test('audio attachment type and size',()=>{assert.equal(audioAttachment551({name:'clase.MP3',size:100}), 'mp3');assert.equal(audioAttachment551({name:'a.pdf',size:100}),'');assert.throws(()=>audioAttachment551({name:'a.wav',size:60*1024*1024}));});
+test('timestamped transcript and limits',()=>{assert.equal(transcript551([{start:62,text:' Hola '}]),'[1:02] Hola');assert.throws(()=>transcript551([]));assert.throws(()=>transcript551([{start:0,text:'x'.repeat(8001)}]));});

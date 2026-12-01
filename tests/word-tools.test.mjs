@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {findOffsets,replaceLiteral,changeCase,documentStats,snapshot,keepSnapshots} from '../public/word-tools.js';
+test('búsqueda literal, sin interpretar expresiones regulares',()=>assert.deepEqual(findOffsets('a.b aXb A.B','a.b'),[{start:0,end:3},{start:8,end:11}]));
+test('búsqueda distingue mayúsculas si se solicita',()=>assert.equal(findOffsets('Árbol árbol','árbol',true).length,1));
+test('consulta vacía no genera coincidencias',()=>assert.deepEqual(findOffsets('abc',''),[]));
+test('reemplazo literal conserva caracteres especiales',()=>assert.deepEqual(replaceLiteral('a a','a','$&'),{text:'$& $&',count:2}));
+test('mayúsculas y minúsculas en español',()=>{assert.equal(changeCase('fisiología','upper'),'FISIOLOGÍA');assert.equal(changeCase('Ñ','lower'),'ñ');});
+test('estadísticas de texto Unicode',()=>assert.deepEqual(documentStats('Hola, corazón'),{words:2,characters:13,charactersNoSpaces:12}));
+test('versiones limitadas a ocho y copia independiente',()=>{const n={title:'A',html:'<p>A</p>'};const v=snapshot(n,10);n.html='B';assert.equal(v.html,'<p>A</p>');let l=[];for(let i=0;i<12;i++)l=keepSnapshots(l,snapshot(n,i));assert.equal(l.length,8);assert.equal(l[0].at,4)});
+import {equationHtml,formattedReference,joinPageDraft} from '../public/word-tools.js';
+test('fracción segura y editable, texto escapado',()=>{const h=equationHtml('fraction','<a>','b&c');assert.match(h,/note-numerator/);assert.match(h,/&lt;a&gt;/);assert.match(h,/b&amp;c/);assert.throws(()=>equationHtml('fraction','a',''));});
+test('potencias, índices y radical',()=>{assert.match(equationHtml('power','x','2'),/<sup>2<\/sup>/);assert.match(equationHtml('index','H','2'),/<sub>2<\/sub>/);assert.match(equationHtml('root','x'),/√/);});
+test('referencias manuales con año opcional',()=>{assert.equal(formattedReference({author:'A',title:'T'}),'A. (s. f.). T.');assert.equal(formattedReference({style:'vancouver',author:'A',title:'T',source:'R',year:'2026'}),'A. T. R; 2026.');assert.throws(()=>formattedReference({title:'T'}));});
+test('hojas editadas conservan orden, separadores y hojas vacías',()=>{assert.equal(joinPageDraft([{innerHTML:'<p>A</p>'},{innerHTML:''},{innerHTML:'<p>B</p>'}]),'<p>A</p><div class="note-page-break"><br></div><p><br></p><div class="note-page-break"><br></div><p>B</p>');});

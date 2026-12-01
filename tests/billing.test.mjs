@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {plans,planById,expiry,billingState,activeDemo,startDemo,cancelDemo} from '../public/billing.js';
+const now=Date.UTC(2026,0,31,12);
+test('precios y periodos acordados',()=>{assert.deepEqual(plans.map(p=>p.price),[0,29,69,99,149,399,699,1199]);assert.equal(plans.length,8)});
+test('mes de calendario ajusta fin de mes',()=>assert.equal(expiry(planById('month'),now),Date.UTC(2026,1,28,12)));
+test('prueba termina en tres dias exactos',()=>{const s=startDemo(null,'trial',null,now);assert.equal(activeDemo(s,now).end,now+3*86400000);assert.equal(activeDemo(s,now+3*86400000),null)});
+test('prueba no se repite tras cancelacion',()=>{const s=cancelDemo(startDemo(null,'trial',null,now),now);assert.throws(()=>startDemo(s,'trial',null,now));assert.equal(activeDemo(s,now),null)});
+test('no se permite duplicar un plan activo',()=>assert.throws(()=>startDemo(startDemo(null,'month','card',now),'year','card',now)));
+test('metodos y planes invalidos se rechazan',()=>{assert.throws(()=>startDemo(null,'fake','card',now));assert.throws(()=>startDemo(null,'year','bad',now));});
+test('cancelar conserva historial sin mutar estado anterior',()=>{const a=startDemo(null,'day','spei',now),b=cancelDemo(a,now);assert.equal(a.history[0].cancelled,false);assert.equal(b.history[0].cancelled,true);assert.equal(b.history[0].method,'spei')});
+test('perfiles antiguos y datos incompletos se admiten',()=>assert.deepEqual(billingState({history:[null,{}]}),{history:[],trialUsed:false}));

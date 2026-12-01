@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {appendSample,pointerSamples,normalizedPressure,trimHistory,inkCost} from '../public/premium57.js';
+import {rotateInk} from '../public/ink-model.js';
+import {officialResources} from '../public/market-model.js';
+test('coalesced events fallback and normalized pen pressure',()=>{const e={pointerType:'pen',pressure:.7,getCoalescedEvents:()=>[]};assert.deepEqual(pointerSamples(e),[e]);assert.equal(normalizedPressure(e),.7);assert.equal(normalizedPressure({pointerType:'touch',pressure:1}),.5);assert.deepEqual(pointerSamples({getCoalescedEvents:()=>[1,2]}),[1,2]);});
+test('smoothing is optional, bounded and deduplicates points',()=>{const pts=[{x:0,y:0,p:.5}];assert.equal(appendSample(pts,{x:0,y:0,p:.5}),false);appendSample(pts,{x:10,y:20,p:1},.5);assert.deepEqual(pts[1],{x:5,y:10,p:.75});assert.equal(appendSample(pts,{x:30,y:40,p:1},0,2),false);});
+test('undo history budget retains newest snapshot',()=>{const h=[{strokes:[{points:Array(10)}]},{strokes:[{points:Array(20)}]},{strokes:[{points:Array(30)}]}];trimHistory(h,inkCost,20,40);assert.equal(h.length,1);assert.equal(inkCost(h[0]),30);});
+test('rotation preserves unselected strokes and transforms rectangles to paths',()=>{const s={tool:'rect',width:4,points:[{x:100,y:100,p:.5},{x:200,y:150,p:.5}]};const r=rotateInk([s,s],[0],90);assert.equal(r[0].tool,'pen');assert.equal(r[0].points.length,5);assert.equal(r[0].points[0].x,175);assert.equal(r[0].points[0].y,75);assert.equal(r[1],s);});
+test('six official templates use native progress and collection blocks without changing IDs',()=>{assert.equal(officialResources.length,30);assert.equal(officialResources.filter(r=>r.documents[0].html.includes('data-k45-block')).length,6);assert.ok(officialResources.every(r=>r.price===0));});

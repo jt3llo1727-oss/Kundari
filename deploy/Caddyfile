@@ -1,0 +1,10 @@
+{$KUNDARI_DOMAIN} {
+    basic_auth {
+        {$KUNDARI_PILOT_USER} {$KUNDARI_PILOT_HASH}
+    }
+    encode zstd gzip
+    reverse_proxy app:4173 {
+        header_up X-Kundari-Proxy {$KUNDARI_PROXY_SECRET}
+        header_up -Authorization
+    }
+}

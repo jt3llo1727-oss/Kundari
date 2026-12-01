@@ -1,0 +1,14 @@
+# Kundari 0.53.0 — Apariencia y diseño
+Base acumulativa: Kundari v0.52.0. Mismo servidor, puerto 4173 y almacenamiento IndexedDB `kundari-local-v1`.
+
+- Ajustes → Apariencia es el único lugar permanente para los temas de interfaz: los 16 temas cromáticos existentes, color personalizado y selector Claro/Oscuro/Automático independiente. Los temas anteriores conservan su identificador; Carbón conserva su modo oscuro inicial para perfiles anteriores. Los fondos personalizados se conservan si son compatibles con el modo y contraste; si no, se generan superficies adaptadas, sin borrar el color elegido.
+- Contraste de texto, controles y selección a partir de tokens compartidos. El dock continuo y flotante usan el mismo fondo y primer plano calculado para el estado activo. Se actualiza el modo automático cuando cambia la preferencia del sistema.
+- Se retira Estudio de diseño como destino de navegación. Mi biblioteca → Plantillas reúne los diez estilos de apuntes (papel, acento, portada y estructura inicial) con las plantillas originales y guardadas, fuentes y stickers. Se conserva el acceso desde el editor para aplicar un estilo sin reemplazar el texto. Las materias y colecciones personales conservan su código de representación, personalización y contenido.
+- Ajustes → Acerca de: Hecho por Kundari, sin nombre personal. Se conserva el logotipo. Se armonizan encabezados, superficies, navegación, controles y distribución compacta de biblioteca mediante una capa CSS común; el editor conserva sus formatos y portadas.
+- Se renueva la caché del service worker y se mantiene la compatibilidad de datos y de rutas internas antiguas (design → templates).
+
+## Verificación
+`npm run check` correcto. `npm test`: 584/584, incluidas 36 nuevas pruebas de paleta, contraste, migración y caché. Ocho aserciones históricas de nombre de caché se actualizaron al identificador de esta versión. Chromium: 19 destinos a 1440 y 390 px; 64 combinaciones de contraste real computado de icono del dock (16 colores × 2 modos × 2 estilos), acceso a Apariencia, Plantillas, Acerca de, guardado de nota, diagnóstico, reintento de borrado y doble envío. El recorrido de navegador ejecuta los módulos reales mediante Blob y simula almacenamiento y fetch. No equivale a una auditoría visual exhaustiva, pruebas físicas en Safari/iOS/iPad ni a certificación WCAG completa. No se modificó la biblioteca personal.
+
+## Actualización
+Exporta primero un respaldo en Ajustes → Mis datos. Detén el servidor anterior y cierra todas las pestañas de Kundari. Descomprime este paquete, ejecuta `npm i` y `npm start` (o tu comando habitual con los modelos Kairumi). Abre http://127.0.0.1:4173/ en el mismo perfil del navegador. No borres los datos del sitio. Si el service worker anterior sigue activo, cierra las pestañas y vuelve a abrir la aplicación.

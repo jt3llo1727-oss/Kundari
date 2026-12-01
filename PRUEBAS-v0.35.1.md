@@ -1,0 +1,4 @@
+# Kundari 0.35.1 — Kiremi Redesign
+Base acumulativa: 0.35.0. Mismo puerto 4173. En Ajustes → Mi mascota, seleccionar Redesign. Se conservan Kiremi Life y Clásico, junto con los perfiles anteriores. El estilo nuevo se aplica por defecto cuando no hay preferencia guardada.
+
+Se incorporan cuatro atlas PNG RGBA y retratos. El panel ofrece poses separadas y pruebas por acción: aseo del hurón y mapache, observación del camaleón, reposo, sueño y otras poses según especie. La caminata del hurón es experimental y solo está disponible en la vista previa. La compañía Redesign no se desplaza por la pantalla; no simula una marcha con imágenes estáticas. Las poses no son secuencias completas. El dinosaurio nuevo tiene estilo fantástico, y el triceratops previo se conserva en Kiremi Life. Los accesorios están incluidos en los dibujos. No hay rig 3D ni validación anatómica exhaustiva. Falta comprobar Safari, iPad y el aspecto en el equipo de la usuaria.

@@ -1,0 +1,7 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {cleanBoard,parseBoard,boardMarkup,boardSvg} from '../public/creative24.js';
+import {officialResources} from '../public/market-model.js';
+test('el lienzo mantiene figuras y tinta con datos normalizados',()=>{const b=cleanBoard({design:{objects:[{id:'a',kind:'rect',x:100,y:100,w:120,h:70,fill:'#abcdef'}]},ink:[{tool:'pen',color:'#123456',width:5,points:[{x:10,y:20,p:.5},{x:50,y:80,p:.7}]}],grid:true});assert.deepEqual(parseBoard(JSON.stringify(b)),b);assert.equal(b.design.objects.length,1);assert.equal(b.ink.length,1);assert.match(boardSvg(b,'','test'),/test-kd-grid/);assert.match(boardSvg(b),/stroke="#123456"/);});
+test('el texto del lienzo y sus atributos se escapan',()=>{const b=cleanBoard({design:{objects:[{id:'a',kind:'text',text:'<script>alert(1)</script>"',fill:'#123456'}]}});assert.doesNotMatch(boardSvg(b),/<script>/);assert.match(boardSvg(b),/&lt;script&gt;/);assert.match(boardMarkup(b),/&quot;/);assert.throws(()=>parseBoard('no-json'));});
+test('los treinta diseños oficiales conservan identificadores y son gratuitos',()=>{assert.equal(officialResources.length,30);for(const [i,r] of officialResources.entries()){assert.equal(r.id,`official-${i+1}`);assert.equal(r.price,0);assert.match(r.documents[0].html,/k315-template-head/);assert.match(r.documents[0].html,/Cómo está hecha esta plantilla/);}});

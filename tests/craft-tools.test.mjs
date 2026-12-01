@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {validNoteId,matchCommands,movedIndex,dailyTitle,toggleHtml,commands} from '../public/craft-tools.js';
+test('comandos con búsqueda insensible a acentos',()=>{assert.equal(matchCommands('titulo')[0][0],'heading');assert.equal(matchCommands('desplegable')[0][0],'toggle');assert.equal(matchCommands('noexiste').length,0);assert.equal(matchCommands().length,commands.length);});
+test('validación de identificadores internos',()=>{assert.ok(validNoteId('abc-123'));for(const v of ['','javascript:alert(1)','a" onclick="x','../a','a'.repeat(101),null])assert.equal(validNoteId(v),false);});
+test('movimientos de bloques acotados',()=>{assert.ok(movedIndex(0,2,3));assert.ok(movedIndex(2,0,3));for(const p of [[-1,1,3],[0,3,3],[1,1,3],[0,0,0],[1.5,2,3]])assert.equal(movedIndex(...p),false);});
+test('nota diaria y estructura desplegable',()=>{assert.equal(dailyTitle('2026-11-27'),'Nota diaria · 2026-11-27');assert.match(toggleHtml(),/<details class="note-toggle" open><summary>/);assert.match(toggleHtml(),/<\/details><p><br><\/p>/);});

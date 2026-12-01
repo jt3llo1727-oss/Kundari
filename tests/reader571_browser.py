@@ -1,0 +1,19 @@
+# Isolated Chromium UI test with a simulated PDF.js renderer; no real PDF decoding.
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parents[1]/'public'
+sources={p.name:p.read_text() for p in root.glob('*.js') if p.name!='sw.js'}
+sources['library.js']=sources['library.js'].replace("await import('./vendor/pdfjs/pdf.mjs')","window.__pdfMock")
+import re
+sources["library.js"]=re.sub(r"new URL\('\./vendor/pdfjs/[^']+',import.meta.url\).href", "'https://example.invalid/mock'",sources["library.js"])
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-zygote','--single-process']);page=b.new_page(viewport={'width':1200,'height':850},device_scale_factor=2);page.set_default_timeout(5000)
+ page.set_content('<style>'+ (root/'styles.css').read_text()+'</style><div id="app"></div>')
+ page.evaluate('''async sources=>{const map=new Map();function url(n){if(map.has(n))return map.get(n);let s=sources[n];if(!s)throw Error(n);s=s.replace(/(from\\s*['"]|import\\s*['"])(\\.\\/[^'"]+)(['"])/g,(_,a,b,c)=>a+url(b.slice(2))+c);const u=URL.createObjectURL(new Blob([s],{type:'text/javascript'}));map.set(n,u);return u;}
+ const {createLibrary}=await import(url('library.js'));window.__renders=[];window.__pdfMock={GlobalWorkerOptions:{},getDocument:()=>({promise:Promise.resolve({numPages:2,getPage:async n=>({getViewport:({scale})=>({width:612*scale,height:792*scale,scale}),render:({canvasContext:c,viewport:v})=>{window.__renders.push([n,v.width,v.height]);c.fillStyle='#fff';c.fillRect(0,0,v.width,v.height);c.fillStyle='#242424';c.font=`${20*v.scale}px serif`;c.fillText('Prueba de controles (motor simulado)',30*v.scale,55*v.scale);return {promise:Promise.resolve(),cancel(){}}}})}),destroy:async()=>{}})};
+ const state={files:[{id:'p',name:'Documento de prueba.pdf',type:'application/pdf',size:100}],profile:{},notes:[],folders:[],libraryFolders:[]};const $=x=>document.querySelector(x),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');const btn=(t,a,c='',attrs='')=>`<button data-action="${a}" class="${c}" ${attrs}>${t}</button>`;let lib;lib=createLibrary({$,esc,btn,state:()=>state,getBlob:async()=>new Blob(['mock'],{type:'application/pdf'}),persist:async()=>{},toast:console.log,goLibrary:()=>{ $('#app').innerHTML=lib.view();lib.mount();},refresh:()=>{},selectOpts:()=>'',empty:x=>x});window.__lib=lib;document.addEventListener('change',e=>lib.change(e.target));document.addEventListener('click',e=>{const t=e.target.closest('[data-action]');if(t)lib.action(t.dataset.action,t.dataset.id,t)});lib.open('p');}''',sources)
+ page.wait_for_selector('#lib-pdf-canvas');page.wait_for_function("document.querySelector('#lib-resolution571').textContent.includes('px')");a=page.locator('#lib-pdf-canvas').evaluate('(e)=>({w:e.width,css:e.getBoundingClientRect().width})');assert a['w']>a['css']*1.3,a
+ page.locator('#lib-zoom').select_option('150');page.wait_for_function('window.__renders.length>=2');page.wait_for_timeout(200);z=page.locator('#lib-pdf-canvas').evaluate('(e)=>e.getBoundingClientRect().width');assert z>a['css']*1.4,(z,a)
+ page.locator('#lib-quality571').select_option('max');page.wait_for_timeout(250);assert 'px' in page.locator('#lib-resolution571').inner_text()
+ page.locator('#lib-fit571').select_option('page');page.wait_for_timeout(250);assert page.locator('#lib-zoom').input_value()=='100';page.locator('#lib-full571').click();assert page.locator('.k571-full').count()==1;page.keyboard.press('Escape');assert page.locator('.k571-full').count()==0
+ page.wait_for_timeout(250);page.screenshot(path='/mnt/data/Kundari-v0.57.1-Lector.png');print('Controles verificados con motor simulado:',a,'zoom CSS:',z,'renderizados:',page.evaluate('window.__renders.length'));b.close()

@@ -1,0 +1,6 @@
+import {accountScope569} from './scope569.js';
+// Browser profile and workspace scope are not authentication. Only a server status is evidence.
+export function sessionView574(info,scope){if(!info||!Object.hasOwn(info,'account'))return 'unknown';const target=accountScope569(info.account);if(target===scope)return target==='local'?'local':'authenticated';return target==='local'?'expired':'different';}
+export function sessionResume574(search){const value=new URLSearchParams(search).get('kundari_resume');return ['account','local'].includes(value)?value:null;}
+export function sessionDestination574(account){return account?'/?kundari_resume=account':'/?kundari_resume=local';}
+export function sessionDiagnostic574(info,scope,error){const state=info?.sessionDiagnostic?.state;return {server:info?.sessionDiagnostic?.release|| (error?'No disponible':'Versión no informada'),session:info?.account?'Autenticada':state==='expired-or-revoked'?'Cookie recibida, sesión no vigente':state==='no-cookie'?'Sin cookie de sesión':info?'No autenticada':error?'No comprobada · '+(error.status||'conexión'):'No comprobada',workspace:scope==='local'?'Sin cuenta':'Espacio de cuenta',founder:sessionView574(info,scope)==='authenticated'&&info.founderEligible===true?'Autorización disponible':'No comprobada o no autorizada'};}

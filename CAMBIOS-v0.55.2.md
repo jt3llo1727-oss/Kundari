@@ -1,0 +1,4 @@
+# Kundari v0.55.2 · Paquete 09
+- Asistente personal en el mismo chat: resumen de pendientes, planificación local de 1, 3 o 7 días, horario y materia configurables, bloques de estudio de 15–60 minutos. Evita clases y eventos con hora, prioriza vencimientos, muestra actividades sin hueco y requiere confirmar el guardado en Agenda. No sustituye los pendientes ni crea alarmas del sistema.
+- `npm run start:cel` mantiene el servidor de la Mac en 127.0.0.1 y abre una vista estática adicional en la IP privada de Wi-Fi. Usar **Continuar sin cuenta** en el teléfono. No expone API de cuentas, fundadora, IA ni audio; datos locales independientes. HTTP no permite todas las capacidades de PWA, micrófono o cámara. No abrir el puerto a Internet. Para acceso remoto o sincronización hace falta HTTPS y un servidor autorizado.
+- Conserva la base 0.55.1 y las mejoras del editor, plantillas y navegación. Los pagos permanecen sin activar.

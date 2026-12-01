@@ -1,0 +1,6 @@
+// Session state is confirmed by the server, never by browser storage alone.
+export const LAST_ACCOUNT573='kundari.last-account-confirmed573';
+export function rememberedAccount573(storage=globalThis.localStorage){try{return storage.getItem(LAST_ACCOUNT573)==='account';}catch{return false;}}
+export function rememberAccount573(account,storage=globalThis.localStorage){try{storage.setItem(LAST_ACCOUNT573,account?'account':'local');}catch{}}
+export function validStatus573(info){if(!info||!Object.hasOwn(info,'account')||(info.account!==null&&(typeof info.account?.email!=='string'||!info.account.email.trim())))throw Error('Respuesta de sesión inválida. Comprueba que Kundari esté actualizado.');return info;}
+export async function confirmSession573(request,expected,{pause=ms=>new Promise(r=>setTimeout(r,ms))}={}){for(let i=0;i<3;i++){try{const info=validStatus573(await request('status'));if(expected===null?info.account===null:info.account?.email?.trim().toLowerCase()===expected?.email?.trim().toLowerCase()&&!!info.account)return info;}catch(e){if(e.status===403)throw e;}if(i<2)await pause(250*(i+1));}throw Error(expected?'La contraseña fue aceptada, pero no se pudo confirmar la sesión. No se reinició tu espacio. Comprueba que Safari permita cookies para 127.0.0.1 y vuelve a intentar.':'No se pudo confirmar el cierre de sesión. Vuelve a comprobar la conexión.');}

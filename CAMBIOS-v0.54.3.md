@@ -1,0 +1,9 @@
+# Kundari 0.54.3 — Editor limpio e iconos adaptables
+Base acumulativa: 0.54.2. Conserva almacenamiento y dirección local 127.0.0.1:4173. Se recomienda respaldo previo.
+
+- Editor: navegación contextual y menú de tres puntos; se eliminan los accesos redundantes a notificaciones y apuntes abiertos del encabezado, también en móvil. Los documentos abiertos (selección, cierre y reordenación), exportación, preferencias, páginas y opciones del documento siguen disponibles en el menú. El estado de guardado y la recuperación de errores se mantienen disponibles.
+- Pestañas y herramientas: indicador activo corto con el color elegido, centrado vertical, separación entre pestañas y cinta, selectores ligeros y grupos de acciones diferenciados. Se conservan las cinco pestañas y Más herramientas. En pantallas estrechas la cinta se desplaza horizontalmente.
+- Icono: sigue automáticamente el tema elegido, con contraste del símbolo. Seis símbolos disponibles; modo manual independiente para fondo y símbolo, y opción para volver a seguir el tema. Se conservan los colores previamente personalizados. El logotipo oficial permanece intacto. La vista previa y favicon cambian; el icono instalado en el sistema depende de la plataforma.
+- Corrección del dock flotante móvil: una sola tira horizontal que no invade el área de escritura.
+
+Validación: npm run check; npm test (596 pruebas); recorrido aislado en Chromium con datos de demostración, almacenamiento y servicios simulados. Comprobadas cinco pestañas, expansión de herramientas, subpáginas, documentos abiertos, navegación móvil, modo de color automático/manual e icono de pestaña. Pendiente: comprobación en dispositivos físicos, cambio del icono instalado, revisión exhaustiva de exportación y restantes pendientes de 0.54.2 (ropa y renovación profunda de plantillas). No se publica el sitio remoto.

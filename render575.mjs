@@ -1,0 +1,32 @@
+// Render free tier, single instance, protected preview. No paid API or founder route.
+import {createServer} from 'node:http';
+import {createHash,timingSafeEqual} from 'node:crypto';
+import {resolve} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {createAccountApi} from './account-server.mjs';
+import {static520} from './static520.mjs';
+import {syncPath559} from './sync559.mjs';
+import {cloudConfig575,createCloudStore575,cloudLimit575} from './supabase575.mjs';
+const same=(a,b)=>timingSafeEqual(createHash('sha256').update(a).digest(),createHash('sha256').update(b).digest());
+export function renderConfig575(env=process.env){const hostname=env.RENDER_EXTERNAL_HOSTNAME||'',password=env.KUNDARI_PILOT_PASSWORD||'',mode=env.KUNDARI_CLOUD_MODE||'preview',port=Number(env.PORT||10000);if(!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.onrender\.com$/.test(hostname))throw Error('Se requiere el hostname oficial de Render.');if(password.length<24||password.length>128||/[\r\n]/.test(password)||new Set(password).size<10)throw Error('Configura una contraseña privada aleatoria de al menos 24 caracteres.');if(!['preview','account-pilot'].includes(mode)||!Number.isInteger(port)||port<1024||port>65535)throw Error('Configuración de piloto no válida.');return {hostname,origin:'https://'+hostname,password,mode,port,...(mode==='account-pilot'?cloudConfig575(env):{})};}
+export function createRender575(config,{root=fileURLToPath(new URL('./public',import.meta.url)),fetcher=fetch}={}){
+ const directory='/tmp/kundari-pilot575',store=config.mode==='account-pilot'?createCloudStore575({url:config.url,secret:config.secret,root:directory,fetcher}):null;
+ const account=store?createAccountApi({directory,host:'127.0.0.1',port:config.port,publicOrigin:config.origin,adminToken:'',founderEmail:'',founderSecret:'',stripeTestKey:'',persistSessions:true,store,bodyLimit:cloudLimit575,pilotAccountLimit:10}):null;
+ return createServer({requestTimeout:60000,headersTimeout:15000,maxHeaderSize:16384},async(req,res)=>{
+ const json=(status,data,headers={})=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(data));};
+ try{
+  // Render terminates TLS and redirects HTTP. Public health is deliberately non-sensitive.
+  if(req.method==='GET'&&req.url==='/healthz')return json(200,{status:'process-ready',release:'0.57.5'});
+  if(req.headers.host!==config.hostname||req.headers['x-forwarded-proto']!=='https'||typeof req.url!=='string'||!req.url.startsWith('/')||req.url.startsWith('//'))return json(403,{error:'Acceso HTTPS requerido.'});
+  const auth=typeof req.headers.authorization==='string'&&req.headers.authorization.startsWith('Basic ')?req.headers.authorization.slice(6):'';const credential=auth.length<=512?Buffer.from(auth,'base64').toString('utf8'):'';
+  if(!same(credential,'kundari:'+config.password))return json(401,{error:'Beta privada. Se requiere autorización.'},{'WWW-Authenticate':'Basic realm="Kundari beta privada", charset="UTF-8"'});
+  res.setHeader('Strict-Transport-Security','max-age=86400');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('X-Content-Type-Options','nosniff');
+  if(req.headers['sec-fetch-site']==='cross-site'||req.headers.origin&&req.headers.origin!==config.origin)return json(403,{error:'Origen no autorizado.'});
+  const path=new URL(req.url,config.origin).pathname;
+  if(path==='/api/pilot575/status'&&req.method==='GET'){if(!store)return json(200,{mode:'preview',storage:'browser-only',payments:'disabled',ai:'disabled'});await store.readdir(directory);return json(200,{mode:'account-pilot',storage:'supabase-reachable',payments:'disabled',ai:'disabled',snapshotLimit:cloudLimit575});}
+  if(path==='/api'||path.startsWith('/api/')){if(account&&(syncPath559(path,req.method)||path==='/api/account/username-availability'&&req.method==='POST')&&await account(req,res,path))return;return json(403,{error:'Servicio deshabilitado en beta privada.'});}
+  await static520(req,res,root);
+ }catch{if(!res.headersSent)json(503,{error:'Servicio no disponible.'});else res.destroy();}
+ });
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{const config=renderConfig575();const s=createRender575(config);s.listen(config.port,'0.0.0.0',()=>console.log('Kundari 0.57.5 · piloto privado · '+config.mode));process.once('SIGTERM',()=>s.close(()=>process.exit(0)));}catch(e){console.error('No se inició el piloto:',e.message);process.exitCode=1;}}

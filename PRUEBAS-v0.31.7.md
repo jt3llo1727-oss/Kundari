@@ -1,0 +1,10 @@
+# Kundari v0.31.7 · Template Studio
+Base acumulativa: Kundari v0.31.6. No se cambian el esquema de almacenamiento, la IA, las mascotas ni la navegación general.
+
+- Comunidad: visor modal nativo independiente, modo plantilla completa por defecto, ajuste al ancho y zoom al 100 %, controles de cierre y retorno a la tarjeta. Filtro por herramientas declaradas en las plantillas oficiales. Vista previa estática generada a partir del contenido saneado y los bloques existentes, no una imagen externa.
+- Se conservan los 30 recursos oficiales gratuitos, identificadores, modalidad y configuración. Se refinan 12 ejemplos académicos/organizativos y 2 composiciones de lienzo libre. Se conserva la editabilidad de los bloques originales. Los indicadores de calificación son ejemplos iniciales; la tabla inteligente calcula el valor actualizado.
+- `npm run check`: aprobado. `npm test`: 350/350. Seis pruebas antiguas de la versión del caché actualizan únicamente el número, conservando las comprobaciones de recursos. Dos pruebas nuevas.
+- `python tests/templates317_browser.py`: Chromium aislado, almacenamiento simulado: 30 visores, ajuste completo sin desbordamiento, filtro por herramienta, cierre Escape, retorno de foco, captura móvil.
+- `python tests/templates36_browser.py`: regresión de importación de plantilla, tablas, composición, exportación HTML y configuración.
+
+Pendiente: no constituye rediseño individual de las 30 plantillas ni cobertura de todas las herramientas; faltan ilustraciones originales más detalladas, paridad exacta con el editor/paginación, fondos avanzados, revisión visual de todas las composiciones, Safari/iPad/IndexedDB físico. El visor es de lectura; para editar, usar como apunte. Los saltos se representan dentro de una vista completa, no como simulación exacta de impresión. Los paquetes básicos externos siguen simplificando contenido y estilos. El filtro se basa en las herramientas declaradas, no en un análisis exhaustivo de cada bloque. No se ha modificado ninguna función de nube, pagos, Kairumi o mascotas.

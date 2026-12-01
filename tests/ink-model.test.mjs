@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {normalizeInk,widthAt,shapePoints,eraseInk,selectInk,transformInk,bounds} from '../public/ink-model.js';
+const p=(x,y)=>({x,y,p:.5});const stroke=(tool='pen',points=[p(10,100),p(300,100)])=>({tool,color:'#5a0f14',width:4,opacity:1,pressure:false,points});
+test('old note gets new blank ink model',()=>assert.equal(normalizeInk().strokes.length,0));
+test('invalid values constrained',()=>{const d=normalizeInk({paper:'bad',strokes:[{...stroke(),width:100,color:'bad',points:[p(-100,9999)]},{tool:'script',points:[p(0,0)]}]});assert.equal(d.paper,'white');assert.equal(d.strokes.length,1);assert.equal(d.strokes[0].width,80);assert.equal(d.strokes[0].points[0].y,850)});
+test('pressure varies width when enabled',()=>{const s={...stroke('fountain'),pressure:true};assert.ok(widthAt(s,.9)>widthAt(s,.1))});
+test('rectangle and ellipse create outlines',()=>{assert.equal(shapePoints(stroke('rect')).length,5);assert.equal(shapePoints(stroke('ellipse')).length,97)});
+test('partial erase splits a sparse segment',()=>{const pieces=eraseInk([stroke()],[p(150,100)],12);assert.equal(pieces.length,2);assert.ok(pieces[0].points.at(-1).x<150);assert.ok(pieces[1].points[0].x>150)});
+test('whole erase detects stroke segment',()=>assert.equal(eraseInk([stroke()],[p(150,100)],12,true).length,0));
+test('lasso detects crossing segment and moves without altering original',()=>{const a=[stroke()];const ids=selectInk(a,[p(100,80),p(180,80),p(180,120),p(100,120)]);assert.deepEqual(ids,[0]);assert.equal(transformInk(a,ids,20,30)[0].points[0].x,30);assert.equal(a[0].points[0].x,10)});
+test('scale adjusts dimensions and pen width',()=>{const a=transformInk([stroke()],[0],0,0,.5);assert.equal(bounds(a,[0]).w,145);assert.equal(a[0].width,2)});

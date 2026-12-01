@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const app=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
+const css=readFileSync(new URL('../public/styles.css',import.meta.url),'utf8');
+const line=(name)=>app.split('\n').find(s=>s.startsWith('function '+name+'('));
+test('Inicio mantiene accesos, personalización y campo conectado a conversación existente',()=>{const h=line('home'),w=line('widget359');for(const v of ['layout359','widget359','global-search','k27-home-settings'])assert.ok(h.includes(v),v);for(const v of ['k358-composer','k216-home-chat','k326-spaces','new-note','exchange-import','recentRows'])assert.ok(w.includes(v),v);assert.ok(app.includes("disposeKairumi.prepare?.(f.querySelector('input').value)"));});
+test('Mi día y progreso usan datos existentes, sin progreso ficticio',()=>{const d=line('day27'),p=line('progressPanel27');for(const v of ['todaySummary(state)','k27-routines','add-task','d.agenda'])assert.ok(d.includes(v),v);for(const v of ['progress27(state)','d.routines.length','activity357()'])assert.ok(p.includes(v),v);});
+test('notificaciones con controles únicos y acciones conservadas',()=>{const n=line('notices27');assert.equal(n.split("'k27-notice-settings'").length-1,1);for(const v of ['k288-filter','k27-mark-read','k288-notice-open','k288-snooze','k288-read-one','k358-notice-close'])assert.ok(n.includes(v),v);});
+test('contraseña con SVG de línea, alternancia accesible y estilo interno',()=>{const f=line('identityFields');assert.ok(f.includes("glyph358('eye')"));assert.ok(f.includes('aria-pressed="false"'));assert.ok(app.includes("glyph358(show?'eyeOff':'eye')"));assert.ok(css.includes('.ki-entry-card .ki-password button{position:absolute'));});
