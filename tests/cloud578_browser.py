@@ -13,7 +13,7 @@ with sync_playwright() as p:
   def route(r):
    path=urlparse(r.request.url).path
    if path=='/seed':return r.fulfill(body='<html>seed</html>',content_type='text/html')
-   if path=='/api/account/status':return r.fulfill(json={'account':account,'accountLabel':'test','maxBytes':1048576,'mode':'https-proxy','sessionDiagnostic':{'release':'0.57.8'}})
+   if path=='/api/account/status':return r.fulfill(json={'account':account,'accountLabel':'test','maxBytes':1048576,'mode':'https-proxy','sessionDiagnostic':{'release':'0.57.9'}})
    if path=='/api/account/snapshot/meta':return r.fulfill(json={'revision':revision,'digest':fixtures['remote']['integrity33']['digest'],'integrity':'verified','summary':{'notes':5,'folders':0,'tasks':0,'cards':0,'files':0,'audio':0,'trash':0},'updated':1700000000000})
    if path=='/api/account/snapshot':
     if r.request.method=='PUT':puts.append(r.request.post_data);return r.fulfill(status=409,json={'error':'test must not push'})
