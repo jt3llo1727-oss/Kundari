@@ -2,6 +2,10 @@
 export const imagePresets3310=Object.freeze({original:{brightness:100,contrast:100,saturate:100,grayscale:0,sepia:0,blur:0},soft:{brightness:108,contrast:90,saturate:80,grayscale:0,sepia:0,blur:0},vivid:{brightness:105,contrast:112,saturate:135,grayscale:0,sepia:0,blur:0},mono:{brightness:100,contrast:110,saturate:100,grayscale:100,sepia:0,blur:0},warm:{brightness:103,contrast:100,saturate:90,grayscale:0,sepia:35,blur:0}});
 export const tableSize3310=(r,c)=>({rows:Math.max(2,Math.min(12,Math.round(Number(r)||3))),cols:Math.max(2,Math.min(8,Math.round(Number(c)||3)))});
 export function unifyDialog3310(dialog){
+ const formActions=dialog.querySelector('#dialog-form .k5713-form-actions');
+ dialog.classList.toggle('k5713-form-dialog',Boolean(formActions));
+ const footer=dialog.querySelector(':scope > .k3310-dialog-footer');
+ if(footer)footer.hidden=Boolean(formActions||dialog.querySelector('.k539-more,.k326-context,.kr-context-menu'));
  const title=dialog.querySelector('h2');if(title){title.id='k3310-dialog-title';dialog.setAttribute('aria-labelledby',title.id);}else dialog.removeAttribute('aria-labelledby');
  if(dialog.querySelector('.k3310-close'))return;
  const close=document.createElement('button');close.type='button';close.className='k3310-close';close.setAttribute('aria-label','Cerrar ventana');close.title='Cerrar (Esc)';close.textContent='×';close.onclick=()=>dialog.close();dialog.prepend(close);

@@ -1,3 +1,27 @@
+# Kundari v0.99.0 — Economía y Mercado Pago
+
+Beta privada; pagos reales deshabilitados por defecto. Consulta [CAMBIOS-v0.99.0.md](CAMBIOS-v0.99.0.md).
+
+# Kundari v0.95.0 — Finanzas y SPEI
+
+Consulta [CAMBIOS-v0.95.0.md](CAMBIOS-v0.95.0.md) para pruebas, migración de Supabase y límites del piloto financiero. No activar cobros reales.
+
+# Kundari v0.92.0 — Comunidad conectada
+
+Fotos públicas opcionales, avisos internos y plantillas gratuitas editables en la beta privada. Véase [registro de cambios](CAMBIOS-v0.92.0.md). SPEI sigue en simulación.
+
+# Kundari v0.91.0 — Comunidad conectada y referencias monetarias
+
+Consulta [CAMBIOS-v0.91.0.md](CAMBIOS-v0.91.0.md). Beta privada; sin cobros reales.
+
+# Kundari v0.90.0 — Idioma, región y pilotos protegidos
+
+Consulta [CAMBIOS-v0.90.0.md](CAMBIOS-v0.90.0.md). Sin cobros reales ni activación de servicios comerciales.
+
+# Kundari v0.80.0 — Membresías y guía interactiva
+
+Consulta [CAMBIOS-v0.80.0.md](CAMBIOS-v0.80.0.md). Cobros comerciales desactivados.
+
 # Kundari 0.57.9 · Beta privada
 
 Actualización acumulativa de 0.57.8. Consulta `CAMBIOS-v0.57.9.md` para instrucciones de despliegue, pruebas y limitaciones. Se conserva el mismo proyecto y origen local `http://127.0.0.1:4173/`; en Render, `https://kundari.onrender.com`.
@@ -319,3 +343,40 @@ Entrada editorial, sol minimalista, iconos de navegación actualizados y Ajustes
 
 ## v0.35.0 · Cloud Experience
 Piloto de cuentas y copias manuales con historial, comparación y recuperación protegida. Consulte `PRUEBAS-v0.35.0.md` para límites y pruebas. No es un servicio de nube desplegado ni habilita pagos.
+
+## v0.57.10
+Refinamiento visual y navegación. Consulta [CAMBIOS-v0.57.10.md](CAMBIOS-v0.57.10.md) para instalación, alcance y validaciones.
+
+## v0.57.11
+Fondo independiente de Inicio y cabecera híbrida. Consulta [CAMBIOS-v0.57.11.md](CAMBIOS-v0.57.11.md).
+
+## v0.57.12
+Fotografía privada en el pie de navegación, galería de seis ambientes originales y acabados opcionales de tarjetas. Consulta [CAMBIOS-v0.57.12.md](CAMBIOS-v0.57.12.md).
+
+## v0.57.13
+Refinamiento de ventanas, formularios, menús contextuales y controles. Consulta [CAMBIOS-v0.57.13.md](CAMBIOS-v0.57.13.md).
+
+## v0.57.14
+Editor premium: pestañas y herramientas adaptables, selección y foco visibles, un solo acceso a herramientas adicionales en barra superior. Consulta [CAMBIOS-v0.57.14.md](CAMBIOS-v0.57.14.md).
+
+## v0.57.15
+Kairumi y Kiremi: historial, diagnóstico de conexión, conservación del borrador y refinamiento de conversación y descanso del compañero. Consulta [CAMBIOS-v0.57.15.md](CAMBIOS-v0.57.15.md).
+
+## v0.57.16
+Estilos de conversación y protección local. Consulta [CAMBIOS-v0.57.16.md](CAMBIOS-v0.57.16.md).
+
+## v0.58.0
+Refinamiento adaptable de Agenda, Productividad, Audio, Comunidad y notificaciones. Consulta [CAMBIOS-v0.58.0.md](CAMBIOS-v0.58.0.md).
+
+## v0.59.0
+Optimización de transferencia de recursos públicos mediante gzip, caché acotada y conservación de rangos y validadores HTTP. Consulta [CAMBIOS-v0.59.0.md](CAMBIOS-v0.59.0.md).
+
+### 0.60.0 · ampliación de copias en Render
+
+El piloto mantiene 1 MiB por defecto. Para habilitar hasta 8 MiB por solicitud JSON, aplica primero la migración no destructiva `deploy/supabase600.sql` en tu Supabase existente y configura `KUNDARI_SNAPSHOT_LIMIT_MIB=8` en Render. Consulta `CAMBIOS-v0.60.0.md` para respaldo, verificación y límites. Sigue siendo un piloto de copias completas, no un servicio de almacenamiento ilimitado.
+
+### Kairumi desde la nube (v0.65.0, piloto privado)
+Desactivado por defecto. Para habilitar conversación de texto autenticada en Render, consulta [CAMBIOS-v0.65.0.md](CAMBIOS-v0.65.0.md) y `deploy/supabase650.sql`. El proveedor puede generar costes reales para la cuenta de API; no se activan cobros a usuarios.
+
+### Beta privada (v0.70.0)
+Consulta [CAMBIOS-v0.70.0.md](CAMBIOS-v0.70.0.md) para el panel de revisión y los requisitos de una beta controlada. No se activa acceso público ni se recogen informes automáticamente.

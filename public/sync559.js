@@ -34,3 +34,8 @@ export function freshGuide578(s,guide,normalize=x=>x){
 // Record the verified remote revision and the exact local digest after sanitation.
 // Only call this after verification and a successful atomic local replacement.
 export function savePulled578(storage,email,local,remote){if(!digestOK(local)||!digestOK(remote?.revision)||!digestOK(remote?.digest))return false;try{storage.setItem(syncKey559(email),JSON.stringify({local,revision:remote.revision,remote:remote.digest}));return true;}catch{return false;}}
+
+// Pilot capability negotiation: accept older and expanded limits, never the unrelated local 80 MiB limit.
+export function cloudLimitSupported600(bytes){return Number.isSafeInteger(bytes)&&bytes>=1048576&&bytes<=8*1048576&&bytes%1048576===0;}
+export function snapshotSize600(payload,limit){if(!Number.isSafeInteger(limit)||limit<=0)throw Error('No se conoce el límite de la copia.');const bytes=new TextEncoder().encode(JSON.stringify(payload)).byteLength;return {bytes,limit,fits:bytes<=limit};}
+export function snapshotLimitMessage600({bytes,limit}){const mib=n=>(n/1048576).toFixed(2);return `La copia necesita ${mib(bytes)} MiB y el servidor admite ${mib(limit)} MiB. Tus datos siguen en este dispositivo; exporta un respaldo local. No se envió la copia.`;}

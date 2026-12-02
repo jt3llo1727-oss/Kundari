@@ -1,16 +1,23 @@
 // Single-instance private pilot storage. Never import this module from public/.
 import {basename,resolve,dirname} from 'node:path';
-export const cloudLimit575=1024*1024;
+export const cloudLimit575=1024*1024; // backwards-compatible default until migration
+export const cloudMax600=8*1024*1024;
+export function cloudRequestLimit600(env=process.env){
+ const raw=env.KUNDARI_SNAPSHOT_LIMIT_MIB??'1';
+ if(!/^[1-8]$/.test(String(raw)))throw Error('KUNDARI_SNAPSHOT_LIMIT_MIB debe ser un entero entre 1 y 8.');
+ return Number(raw)*cloudLimit575;
+}
 const failure=()=>Object.assign(Error('Almacenamiento del piloto no disponible. No se modificó el espacio local.'),{status:503});
-const allowed=/^(?:[a-f0-9]{64}\.(?:account|snapshot)\.json|sessions573\.json)$/;
+const allowed=/^(?:[a-f0-9]{64}\.(?:account|snapshot)\.json|sessions573\.json|ai650-quota\.json|pilot900\.json|finance950\.json)$/;
 export function cloudConfig575(env=process.env){const url=env.SUPABASE_URL||'',secret=env.SUPABASE_SECRET_KEY||'';if(!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(url)||!/^sb_secret_[A-Za-z0-9_-]{20,200}$/.test(secret))throw Error('Configura SUPABASE_URL y una SUPABASE_SECRET_KEY de servidor (sb_secret_…).');return {url,secret};}
-export function createCloudStore575({url,secret,root,fetcher=fetch}){
+export function createCloudStore575({url,secret,root,fetcher=fetch,requestLimit=cloudLimit575}){
+ if(!Number.isSafeInteger(requestLimit)||requestLimit<cloudLimit575||requestLimit>cloudMax600)throw Error('Límite de copia inválido.');
  const directory=resolve(root),base=url+'/rest/v1/kundari_pilot575';
  function key(file){const name=basename(file);if(dirname(resolve(file))!==directory||!allowed.test(name))throw failure();return name;}
  async function call(query='',method='GET',payload,prefer){let r;try{r=await fetcher(base+query,{method,headers:{apikey:secret,Accept:'application/json',...(payload!==undefined?{'Content-Type':'application/json'}:{}),...(prefer?{Prefer:prefer}:{})},...(payload!==undefined?{body:JSON.stringify(payload)}:{}),redirect:'error',signal:AbortSignal.timeout(15000)});}catch{throw failure();}if(!r.ok){if(r.status===413)throw Object.assign(Error('La copia supera el tamaño permitido del piloto.'),{status:413});throw failure();}return r;}
  return {
   async readJSON(file){const name=key(file),r=await call('?select=value&key=eq.'+encodeURIComponent(name)+'&limit=1');let rows;try{rows=await r.json();}catch{throw failure();}if(!Array.isArray(rows)||rows.length>1||rows.some(x=>!Object.hasOwn(x,'value')))throw failure();return rows[0]?.value??null;},
-  async atomic(file,value){const name=key(file);if(Buffer.byteLength(JSON.stringify(value))>3*cloudLimit575)throw Object.assign(Error('El registro supera la cuota del piloto.'),{status:413});await call('?on_conflict=key','POST',{key:name,value},'resolution=merge-duplicates,return=minimal');},
+  async atomic(file,value){const name=key(file);if(Buffer.byteLength(JSON.stringify(value))>3*requestLimit)throw Object.assign(Error('El registro supera la cuota del piloto.'),{status:413});await call('?on_conflict=key','POST',{key:name,value},'resolution=merge-duplicates,return=minimal');},
   async readdir(dir){if(resolve(dir)!==directory)throw failure();const r=await call('?select=key&order=key.asc&limit=100');let rows;try{rows=await r.json();}catch{throw failure();}if(!Array.isArray(rows)||rows.length>=100||rows.some(x=>typeof x.key!=='string'||!allowed.test(x.key)))throw failure();return rows.map(x=>x.key);},
   async rm(file){await call('?key=eq.'+encodeURIComponent(key(file)),'DELETE',undefined,'return=minimal');}
  };

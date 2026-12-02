@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {membershipSummary800,tourIndex800} from '../public/membership800.js';
+import {estimate575} from '../public/soles575.js';
+import {plans} from '../public/billing.js';
+test('800 test membership separates current, scheduled and pending orders without commercial charges',()=>{const orders=[{id:'expired',status:'test-paid',start:1,end:9},{id:'active',status:'test-paid',start:5,end:15},{id:'future',status:'test-paid',start:15,end:30},{id:'pending',status:'pending',start:1,end:99},{id:'invalid',status:'test-paid',start:2,end:1}];const r=membershipSummary800(orders,10);assert.equal(r.active.id,'active');assert.deepEqual(r.upcoming.map(x=>x.id),['future']);assert.equal(r.pending,1);assert.equal(r.charged,0);assert.equal(r.realPayments,false);assert.equal(membershipSummary800([],10).active,null);});
+test('800 guide restores a valid per-module step and ignores out-of-range progress',()=>{assert.equal(tourIndex800({progress:{home:2}},'home',5),2);assert.equal(tourIndex800({progress:{home:9}},'home',5),0);assert.equal(tourIndex800({progress:{home:'2'}},'home',5),0);assert.equal(tourIndex800(null,'home',5),0);});
+test('800 existing plan prices are preserved and estimates do not charge a balance',()=>{assert.deepEqual(plans.map(x=>x.price),[0,29,69,99,149,399,699,1199]);const e=estimate575({profile:'deep',characters:8000,document:true,image:true,web:true,review:true});assert.equal(e.soles,24);assert.equal(e.charged,0);});

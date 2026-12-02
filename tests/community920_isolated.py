@@ -1,0 +1,13 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parents[1]/'public'
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-zygote','--single-process'])
+ page=b.new_page(viewport={'width':390,'height':900});page.set_default_timeout(5000)
+ page.set_content('<style>'+ (root/'styles.css').read_text()+'</style><main style="max-width:800px;margin:16px auto;padding:12px"><section id="test" class="k900-pilot"></section></main>')
+ page.evaluate('''async ({pilot,billing})=>{const u=URL.createObjectURL(new Blob([billing],{type:'text/javascript'}));const m=await import(URL.createObjectURL(new Blob([pilot.replace('./billing.js',u)],{type:'text/javascript'})));const profiles=[{id:'a',alias:'Mi perfil',bio:'Estudio y comparto',mine:true,followers:1,following:1,posts:[]},{id:'b',alias:'Estudio creativo',bio:'Recursos de aprendizaje',mine:false,followers:1,following:0,followed:true,posts:[{id:'p',title:'Guía de estudio',description:'Organiza tus ideas',kind:'template',sections:['Objetivos','Conceptos clave','Resumen']}]}];const notice=[{id:'n',alias:'Estudio creativo',type:'post',title:'Guía de estudio',created:'2026-12-02',read:false}];window.__calls=[];window.__m=m;await m.mountPilot900(document.querySelector('#test'),async (path,method,data)=>{window.__calls.push({path,method,data});if(path.endsWith('/notices'))return {notices:notice};if(path.endsWith('/read-notices'))return {notices:notice.map(n=>({...n,read:true}))};return {profiles};},'community',async(post,html)=>{window.__copy={post,html}});}''',{'pilot':(root/'pilot900.js').read_text(),'billing':(root/'billing.js').read_text()})
+ page.locator('[name=kind]').select_option('template');assert page.locator('[data-template-fields]').is_visible();page.locator('[data-template=p]').click();assert '<h2>Objetivos</h2>' in page.evaluate('window.__copy.html');page.locator('[data-read]').click();assert '0 nuevas' in page.locator('.k920-notices h3').inner_text();
+ result=page.evaluate('''async()=>{const c=document.createElement('canvas');c.width=c.height=40;c.getContext('2d').fillRect(0,0,40,40);const blob=await new Promise(r=>c.toBlob(r,'image/png'));return await window.__m.photo920(new File([blob],'photo.png',{type:'image/png'}))}''');assert result.startswith('data:image/jpeg;base64,');Path('/tmp/k92-avatar.txt').write_text(result)
+ for w in (390,1440):
+  page.set_viewport_size({'width':w,'height':900});page.screenshot(path=f'/mnt/data/Kundari-0920-community-{w}.png',full_page=True)
+ print('PASS isolated browser: template fields, copy callback, notice read, photo rasterization');b.close()

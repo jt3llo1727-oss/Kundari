@@ -1,3 +1,4 @@
+import {createFx910} from './fx910.mjs';
 // Restricted, single-instance deployment behind a TLS reverse proxy. Not the local development server.
 import {createServer} from 'node:http';
 import {createHash,timingSafeEqual} from 'node:crypto';
@@ -24,6 +25,7 @@ export async function createProduction564(config,root=fileURLToPath(new URL('./p
  await access(directory,constants.R_OK|constants.W_OK);if(!(await stat(directory)).isDirectory())throw Error('Directorio de datos inválido.');
  // No founder credentials, admin token, social callbacks or AI APIs exposed by this server.
  const account=config.mode==='account-pilot'?createAccountApi({directory,host:'127.0.0.1',port:config.port,publicOrigin:config.origin,adminToken:'',founderEmail:'',founderSecret:''}):null;
+ const fx910=createFx910();
  return createServer({requestTimeout:120000,headersTimeout:15000,maxHeaderSize:16384},async(req,res)=>{
  const reply=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));};
  try{
@@ -32,9 +34,10 @@ export async function createProduction564(config,root=fileURLToPath(new URL('./p
   res.setHeader('Strict-Transport-Security','max-age=86400');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('X-Content-Type-Options','nosniff');
   if(!req.url.startsWith('/')||req.url.startsWith('//'))return reply(400,{error:'Solicitud inválida.'});
   const path=new URL(req.url,config.origin).pathname;
-  if(path==='/healthz'&&req.method==='GET'){try{await access(directory,constants.R_OK|constants.W_OK);return reply(200,{status:'ready',mode:config.mode,release:'0.57.9',payments:'disabled'});}catch{return reply(503,{status:'unavailable'});}}
+  if(path==='/healthz'&&req.method==='GET'){try{await access(directory,constants.R_OK|constants.W_OK);return reply(200,{status:'ready',mode:config.mode,release:'0.99.0',payments:'disabled'});}catch{return reply(503,{status:'unavailable'});}}
   if(path==='/api'||path.startsWith('/api/')){
    if(req.headers.origin&&req.headers.origin!==config.origin||req.headers['sec-fetch-site']==='cross-site')return reply(403,{error:'Origen no autorizado.'});
+   if(await fx910(req,res,path))return;
    if(account&&syncPath559(path,req.method)&&await account(req,res,path))return;
    return reply(403,{error:'Servicio no habilitado en este piloto privado.'});
   }
@@ -43,6 +46,6 @@ export async function createProduction564(config,root=fileURLToPath(new URL('./p
  });
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
- const config=config564();const server=await createProduction564(config);server.on('error',e=>{console.error('Error de inicio:',e.code||'servidor');process.exitCode=1;});server.listen(config.port,'0.0.0.0',()=>console.log(`Kundari 0.57.9 · ${config.mode} · detrás del proxy HTTPS para ${config.domain}`));
+ const config=config564();const server=await createProduction564(config);server.on('error',e=>{console.error('Error de inicio:',e.code||'servidor');process.exitCode=1;});server.listen(config.port,'0.0.0.0',()=>console.log(`Kundari 0.99.0 · ${config.mode} · detrás del proxy HTTPS para ${config.domain}`));
  for(const signal of ['SIGTERM','SIGINT'])process.once(signal,()=>{server.close(()=>process.exit(0));setTimeout(()=>process.exit(1),10000).unref();});
 }

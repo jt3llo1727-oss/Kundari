@@ -1,3 +1,4 @@
+import {createFx910} from './fx910.mjs';
 import {syncConfig559,syncServer559} from './sync559.mjs';
 import {createImageApi558} from './image558.mjs';
 import {autoModel556} from './activation556.mjs';
@@ -21,7 +22,8 @@ let syncConfig;
 if(process.argv.includes('--sync')){try{if(host!=='127.0.0.1')throw Error('El servidor principal debe permanecer en 127.0.0.1.');syncConfig=await syncConfig559();}catch(e){console.warn(e.message+' La Mac sigue disponible; no se abrió una conexión insegura.');}}
 const accountApi=createAccountApi({host,port,directory:dataDirectory,persistSessions:true,...(syncConfig?{publicOrigin:syncConfig.origin}:{})});
 if(syncConfig){const secure=syncServer559(syncConfig,accountApi,root);secure.on('error',e=>console.warn('No se pudo abrir HTTPS:',e.message));secure.listen(syncConfig.port,syncConfig.ip,()=>console.log(`Kundari sincronización HTTPS: ${syncConfig.origin}/\nUsa un certificado de confianza en cada dispositivo. IA remota no habilitada.`));}
-http.createServer(async(req,res)=>{try{if(await imageApi558(req,res,new URL(req.url,'http://localhost').pathname))return;if(await speechApi(req,res,new URL(req.url,'http://localhost').pathname))return;if(await kairumiApi(req,res,new URL(req.url,'http://localhost').pathname))return;if(await accountApi(req,res,new URL(req.url,'http://localhost').pathname))return;if(await audioApi(req,res,new URL(req.url,'http://localhost').pathname,{host}))return;await static520(req,res,root);}catch{res.writeHead(404);res.end('No encontrado');}}).listen(port,host,()=>console.log(`Kundari: http://${host}:${port}\nDatos privados: ${dataDirectory}\nPerfil de fundadora: ${process.env.KUNDARI_FOUNDER_EMAIL&&process.env.KUNDARI_FOUNDER_SECRET?.length>=32?'configurado en esta Terminal':'no configurado en esta Terminal'}`));
+const fx910=createFx910();
+http.createServer(async(req,res)=>{try{if(await fx910(req,res,new URL(req.url,'http://localhost').pathname))return;if(await imageApi558(req,res,new URL(req.url,'http://localhost').pathname))return;if(await speechApi(req,res,new URL(req.url,'http://localhost').pathname))return;if(await kairumiApi(req,res,new URL(req.url,'http://localhost').pathname))return;if(await accountApi(req,res,new URL(req.url,'http://localhost').pathname))return;if(await audioApi(req,res,new URL(req.url,'http://localhost').pathname,{host}))return;await static520(req,res,root);}catch{res.writeHead(404);res.end('No encontrado');}}).listen(port,host,()=>console.log(`Kundari: http://${host}:${port}\nDatos privados: ${dataDirectory}\nPerfil de fundadora: ${process.env.KUNDARI_FOUNDER_EMAIL&&process.env.KUNDARI_FOUNDER_SECRET?.length>=32?'configurado en esta Terminal':'no configurado en esta Terminal'}`));
 
 // Explicit LAN preview only: never expose local account, admin or AI APIs over plain HTTP.
 if(process.argv.includes('--cel')){
