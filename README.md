@@ -1,3 +1,7 @@
+# Kundari v0.99.4 — Inicio, Dock y fundadora
+
+Consulta [CAMBIOS-v0.99.4.md](CAMBIOS-v0.99.4.md) para la actualización, activación supervisada y limitaciones.
+
 # Kundari v0.99.2 — Personalización y membresías
 
 Consulta [CAMBIOS-v0.99.2.md](CAMBIOS-v0.99.2.md). Sin migraciones nuevas.

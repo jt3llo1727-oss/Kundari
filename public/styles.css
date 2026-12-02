@@ -2447,3 +2447,13 @@ body .k991-world-hero .w420-constellation{color:var(--accent)!important}
 @media(prefers-reduced-motion:reduce){body[data-appearance] .k361-dock-item:hover{transform:none!important;transition:none!important}}
 #modal .k572-account-nav button,#modal .k572-account-nav button :is(span,svg){transition:none!important;animation:none!important}
 #modal .k572-account-nav button[aria-pressed=true],#modal .k572-account-nav button[aria-pressed=true]:hover{opacity:1!important;text-shadow:none!important}
+
+/* 0.99.4 · Inicio and shared ambience; preserve note paper and widget ordering. */
+body[data-appearance][data-view=home] .main .content,body[data-appearance][data-view=home] .main .k359-home{width:100%!important;max-width:none!important;min-width:0;margin-inline:0!important;box-sizing:border-box}
+body[data-appearance][data-view=home] .k359-top h1{font-size:clamp(25px,3vw,34px)!important;line-height:1.15!important;font-weight:750!important}
+body[data-home-ambient]{background-color:var(--bg);background-image:var(--k5711-wallpaper);background-position:var(--k5711-wallpaper-position);background-size:cover;background-repeat:no-repeat;background-attachment:fixed}
+body[data-home-ambient] #app,body[data-home-ambient] .shell,body[data-home-ambient] .main{background:transparent!important}
+body[data-home-ambient]:not([data-view=home]) .main>.topbar,body[data-home-ambient]:not([data-view=home]) .mobilebar{background:color-mix(in srgb,var(--panel) 88%,transparent)!important;color:var(--ink)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body[data-home-ambient]:not([data-view=home]) .main>.content{background:transparent!important}
+.k545-library-flyout{z-index:1000;max-height:min(70dvh,540px);overflow:auto}
+.k545-library-flyout[hidden]{display:none!important}
