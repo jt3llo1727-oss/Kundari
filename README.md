@@ -1,6 +1,6 @@
-# Kundari 0.99.16 · Ayuda, comunidad y vista previa
+# Kundari 0.99.17 · Ayuda, comunidad y vista previa
 
-Consulta CAMBIOS-v0.99.16.md. Parche acumulativo desde 0.99.14; incluye 0.99.15.
+Consulta CAMBIOS-v0.99.17.md. Parche acumulativo desde 0.99.14; incluye 0.99.15.
 
 # Kundari 0.99.12 · Accesibilidad cognitiva
 
