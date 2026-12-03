@@ -2974,8 +2974,23 @@ body .k326-content:not(.k326-list) .k326-book .k326-entry-name{align-items:cente
 body .kn-notebook-shelf:is(.k2810-grid,.k2810-cards,.k2810-mosaic) .k2810-note:has(.kn-shelf-cover),body .kn-notebook-shelf:is(.k2810-grid,.k2810-cards,.k2810-mosaic) .k2810-note:has(.kn-shelf-cover) .k2810-note-open,body .kn-notebook-shelf:is(.k2810-grid,.k2810-cards,.k2810-mosaic) .k2810-note:has(.kn-shelf-cover) .k2810-note-actions{background:transparent!important;border:0!important;box-shadow:none!important}
 #modal .k23-studio.k24-studio [data-preview-size=small] #k16-cover-preview .ks-art:not(.ks-art-compact){width:min(100%,180px)!important;min-height:0!important;height:auto!important;aspect-ratio:1.38!important}#modal .k23-studio.k24-studio [data-preview-size=large] #k16-cover-preview .ks-art:not(.ks-art-compact){width:min(100%,340px)!important}
 #modal .k23-studio.k24-studio .kn-stage[data-preview-size=small] #kn-cover-preview{max-width:min(100%,140px)!important}#modal .k23-studio.k24-studio .kn-stage[data-preview-size=large] #kn-cover-preview{max-width:min(100%,280px)!important}
-/* 0.99.25 — title formatting uses the existing editor ribbon. */
+/* 0.99.26 — title formatting uses the existing editor ribbon. */
 .writing-workspace[data-title-target25=true] .k281-group:first-child .k281-group-title::after{content:' · Título';font-weight:700;color:var(--accent)}
 .writing-workspace[data-title-target25=true] [data-k281-cmd][aria-pressed=true],.writing-workspace[data-title-target25=true] [data-action=format][aria-pressed=true]{background:color-mix(in srgb,var(--accent) 18%,transparent)!important;outline:1px solid var(--accent);outline-offset:-1px}
 .k540-paper-title[hidden]{display:none!important}
 .k540-title-style label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px}.k540-title-style label input[type=checkbox]{width:auto;min-height:0}
+
+/* 0.99.26: portable imported content, compact paste controls and readable formulas. */
+.k9926-paste-dialog{width:min(660px,calc(100vw - 32px));max-height:85dvh;overflow:auto}
+.k9926-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.k9926-modes button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:6px;min-height:86px;white-space:normal;padding:14px;border-radius:14px}
+.k9926-modes small{font-weight:400;line-height:1.4;opacity:.8}.k9926-consent{display:flex;align-items:flex-start;gap:8px;font-size:13px;margin:14px 0}.k9926-consent input{width:auto;flex:none}
+.k9926-preview{padding:14px;border:1px solid var(--line,#bbb);border-radius:12px;max-height:260px;overflow:auto;margin:10px 0;overflow-wrap:anywhere}.k9926-preview img{max-width:100%;height:auto}.k9926-preview table{border-collapse:collapse;max-width:100%}.k9926-preview td,.k9926-preview th{border:1px solid #aaa;padding:6px}
+.k9926-math{font-family:math,serif;display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto;cursor:text}.k9926-math[data-k9926-display="1"]{display:block;text-align:center;padding:8px 0}.k9926-math math{font-size:1.15em}.k9926-missing{display:inline-block;padding:12px;border:1px dashed currentColor;border-radius:8px;max-width:100%;font-size:.85em;cursor:pointer}.k9926-static{border-bottom:1px dotted currentColor;font-size:.9em}
+#editor figure{margin:12px 0;max-width:100%}#editor figure img{max-width:100%}#editor td,#editor th{overflow-wrap:anywhere}#editor table{max-width:100%}#editor td img,#editor th img{max-width:100%}
+@media(max-width:480px){.k9926-modes{grid-template-columns:1fr}.k9926-modes button{min-height:65px}}
+
+#editor .k9926-math math,#editor .k9926-math math *{pointer-events:none}
+/* 0.99.26: actual formatting state and single clear-format control. */
+body.editor-space .tool-dock :is([data-k281-cmd],[data-action=format])[aria-pressed=true]{background:var(--soft)!important;outline:1px solid var(--line);color:var(--ink)!important}
+body.editor-space .tool-dock [data-k281-cmd=removeFormat]{font-weight:600;white-space:nowrap}
