@@ -1,6 +1,6 @@
 {
   "name": "kundari",
-  "version": "0.99.14",
+  "version": "0.99.16",
   "private": true,
   "type": "module",
   "scripts": {

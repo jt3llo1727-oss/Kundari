@@ -25,14 +25,14 @@ export function createRender575(config,{root=fileURLToPath(new URL('./public',im
  const json=(status,data,headers={})=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(data));};
  try{
   // Render terminates TLS and redirects HTTP. Public health is deliberately non-sensitive.
-  if(req.method==='GET'&&req.url==='/healthz')return json(200,{status:'process-ready',release:'0.99.14'});
+  if(req.method==='GET'&&req.url==='/healthz')return json(200,{status:'process-ready',release:'0.99.16'});
   if(req.headers.host!==config.hostname||req.headers['x-forwarded-proto']!=='https'||typeof req.url!=='string'||!req.url.startsWith('/')||req.url.startsWith('//'))return json(403,{error:'Acceso HTTPS requerido.'});
   const path=new URL(req.url,config.origin).pathname;const socialCallback=config.mode==='account-pilot'&&/^\/api\/account\/social\/(google\/callback|apple\/callback)$/.test(path)&&req.method===(path.includes('/apple/')?'POST':'GET');
   const auth=typeof req.headers.authorization==='string'&&req.headers.authorization.startsWith('Basic ')?req.headers.authorization.slice(6):'';const credential=auth.length<=512?Buffer.from(auth,'base64').toString('utf8'):'';
   if(!socialCallback&&!config.publicRegistration&&!same(credential,'kundari:'+config.password))return json(401,{error:'Beta privada. Se requiere autorización.'},{'WWW-Authenticate':'Basic realm="Kundari beta privada", charset="UTF-8"'});
   res.setHeader('Content-Security-Policy',"frame-ancestors 'none'; base-uri 'self'");res.setHeader('Strict-Transport-Security','max-age=86400');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('X-Content-Type-Options','nosniff');
   // A public landing document may be opened from external links (e.g. a chat). APIs and mutations retain origin protections.
-  const publicLanding=config.publicRegistration===true&&['/','/index.html'].includes(path)&&['GET','HEAD'].includes(req.method);
+  const publicLanding=config.publicRegistration===true&&['/','/index.html','/actualizar'].includes(path)&&['GET','HEAD'].includes(req.method);
   if(!socialCallback&&!publicLanding&&(req.headers['sec-fetch-site']==='cross-site'||req.headers.origin&&req.headers.origin!==config.origin))return json(403,{error:'Origen no autorizado.'});
   if(config.publicRegistration&&path.startsWith('/api/account/social/'))return json(403,{error:'Acceso con correo y contraseña disponible.'});
   if(await fx910(req,res,path))return;
@@ -42,4 +42,4 @@ export function createRender575(config,{root=fileURLToPath(new URL('./public',im
  }catch{if(!res.headersSent)json(503,{error:'Servicio no disponible.'});else res.destroy();}
  });
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{const config=renderConfig575();const s=createRender575(config);s.listen(config.port,'0.0.0.0',()=>console.log('Kundari 0.99.14 · piloto privado · '+config.mode));process.once('SIGTERM',()=>s.close(()=>process.exit(0)));}catch(e){console.error('No se inició el piloto:',e.message);process.exitCode=1;}}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{const config=renderConfig575();const s=createRender575(config);s.listen(config.port,'0.0.0.0',()=>console.log('Kundari 0.99.16 · piloto privado · '+config.mode));process.once('SIGTERM',()=>s.close(()=>process.exit(0)));}catch(e){console.error('No se inició el piloto:',e.message);process.exitCode=1;}}

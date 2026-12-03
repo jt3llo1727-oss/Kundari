@@ -1,4 +1,4 @@
-import {createReadStream} from 'node:fs';
+import {createReadStream,readFileSync} from 'node:fs';
 import {stat,realpath,readFile} from 'node:fs/promises';
 import {gzip} from 'node:zlib';
 import {promisify} from 'node:util';
@@ -35,10 +35,15 @@ async function compressedAsset590(file,info){
  })().catch(()=>null).finally(()=>pending590.delete(key));
  pending590.set(key,task);return task;
 }
+const release520=JSON.parse(readFileSync(new URL('./public/release.json',import.meta.url),'utf8')).version;
 export async function static520(req,res,root){
  if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'});return res.end();}
  try{
-  const p=decodeURIComponent(new URL(req.url,'http://localhost').pathname),f=resolve(root,'.'+(p==='/'?'/index.html':p)),base=await realpath(root);
+  let p=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+  const versioned=p.startsWith('/_kundari/');
+  if(versioned){const match=/^\/_kundari\/(\d+\.\d+\.\d+)\/((?:[\w.-]+\/)*[\w.-]+)$/.exec(p);if(!match||match[1]!==release520||match[2].split('/').some(x=>x==='.'||x==='..')||!(/^(?:assets|vendor)\//.test(match[2])||/^[\w.-]+\.(?:js|mjs|css)$/.test(match[2]))){res.writeHead(404,{'Cache-Control':'no-store'});return res.end();}p='/'+match[2];}
+  if(p==='/actualizar')p='/index.html';
+  const f=resolve(root,'.'+(p==='/'?'/index.html':p)),base=await realpath(root);
   if(!f.startsWith(root+sep)){res.writeHead(403);return res.end();}
   const file=await realpath(f);if(!file.startsWith(base+sep)){res.writeHead(403);return res.end();}
   const info=await stat(file);if(!info.isFile()){res.writeHead(404);return res.end();}
@@ -48,6 +53,7 @@ export async function static520(req,res,root){
   if(eligible)headers.Vary='Accept-Encoding';
   const fresh=['/','/index.html','/sw.js','/release.json'].includes(p);
   if(fresh)headers['Cache-Control']='no-store';
+  if(versioned)headers['Cache-Control']='private, max-age=31536000, immutable';
   const range=byteRange520(req.headers.range,info.size);
   if(range===false){res.writeHead(416,{...headers,'Content-Range':`bytes */${info.size}`,'Content-Length':0});return res.end();}
   // Keep range requests in identity encoding, even if the client also accepts gzip.
