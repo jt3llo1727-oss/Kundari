@@ -124,4 +124,22 @@ with sync_playwright() as p:
   assert page.locator('#editor tbody tr').nth(1).evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(255, 245, 232)'
   page.screenshot(path=str(output/'Kundari-09927-triage-prueba.png'))
   print('PASS: user HTML triage five color cards, table row styling')
+ # SVG data URLs (not just inline SVG) and original size/safe rendering.
+ encoded=base64.b64encode(b'<svg xmlns="http://www.w3.org/2000/svg" width="90" height="110"><rect width="90" height="110" fill="#f7d9be"/><script>alert(1)</script></svg>').decode()
+ r=page.evaluate("""async src=>__sanitize26((await __prepare26({html:'<img alt="SVG" style="width:65px" src="'+src+'">'})).html)""",'data:image/svg+xml;base64,'+encoded)
+ assert 'data:image/png;base64,' in r and 'width:65px' in r and '<script' not in r
+ for key,expected in [('KUNDARI_GLASGOW_HTML',5),('KUNDARI_FLUIDS_HTML',12)]:
+  sample=os.environ.get(key)
+  if not sample:continue
+  html=Path(sample).read_text()
+  page.evaluate("""async ({html,name})=>{await __import26(new File([html],name,{type:'text/html'}));}""",{'html':html,'name':Path(sample).name})
+  page.wait_for_selector('#editor .k9927-rich')
+  check=page.evaluate("""html=>{const original=new DOMParser().parseFromString(html,'text/html').querySelector('main'), imported=document.querySelector('#editor .k9927-rich main');return {images:imported.querySelectorAll('img').length,missing:imported.querySelectorAll('.k9926-missing').length,originalText:original.textContent,importedText:imported.textContent,tables:imported.querySelectorAll('table').length,originalTables:original.querySelectorAll('table').length,presentation:imported.querySelectorAll('table[role=presentation]').length,originalPresentation:original.querySelectorAll('table[role=presentation]').length,decoded:[...imported.querySelectorAll('img')].every(i=>i.complete&&i.naturalWidth>0)} }""",html)
+  assert check['images']==expected and check['missing']==0 and check['decoded'],key
+  assert check['tables']==check['originalTables'] and check['presentation']==check['originalPresentation'],key
+  assert check['originalText']==check['importedText'],key
+  assert page.evaluate("__state().notes.find(n=>n.html.includes('k9927-rich')&&n.title===document.querySelector('#editor .k9927-rich h1').textContent.trim())?.titleStyle540.hidden"),key
+  page.locator('#editor .k9927-rich h1').first.scroll_into_view_if_needed()
+  page.screenshot(path=str(output/('Kundari-09928-'+key.split('_')[1].lower()+'.png')))
+  print('PASS:',key,expected,'images, all tables and text preserved')
  b.close()

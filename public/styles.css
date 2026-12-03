@@ -2995,7 +2995,7 @@ body .kn-notebook-shelf:is(.k2810-grid,.k2810-cards,.k2810-mosaic) .k2810-note:h
 body.editor-space .tool-dock :is([data-k281-cmd],[data-action=format])[aria-pressed=true]{background:var(--soft)!important;outline:1px solid var(--line);color:var(--ink)!important}
 body.editor-space .tool-dock [data-k281-cmd=removeFormat]{font-weight:600;white-space:nowrap}
 
-/* 0.99.27 — imported compositions retain their own palette/layout; history controls are editing-only. */
+/* 0.99.28 — imported compositions retain their own palette/layout; history controls are editing-only. */
 #editor .k9927-rich,.k9926-preview .k9927-rich{max-width:100%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
 #editor .k9927-rich :is(section,main,header,footer,article,div,figure,table,img){max-width:100%;box-sizing:border-box;min-width:0}
 #editor .k9927-rich img{max-width:100%;height:auto;object-fit:contain;vertical-align:middle}
@@ -3010,3 +3010,10 @@ body.editor-space .tool-dock [data-k281-cmd=removeFormat]{font-weight:600;white-
 #editor .k9927-rich h2{font-size:1.5em;margin:.83em 0}
 #editor .k9927-rich h3{font-size:1.17em;margin:1em 0}
 #editor .k9927-rich th{background:transparent;color:inherit}
+
+/* 0.99.28: layout tables and source typography remain independent of note defaults. */
+#editor .k9927-rich :is(table,thead,tbody,tfoot,tr,td,th){line-height:inherit;color:inherit}
+#editor .k9927-rich table[role="presentation"]{table-layout:auto}
+#editor .k9927-rich table[role="presentation"] :is(td,th){vertical-align:middle}
+#editor .k9927-rich small{font-size:smaller;color:inherit}
+#editor .k9927-rich img{object-fit:contain}

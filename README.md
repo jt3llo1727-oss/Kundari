@@ -1,6 +1,6 @@
-# Kundari 0.99.27 · Pegado visual e historial de edición
+# Kundari 0.99.28 · Pegado visual e historial de edición
 
-Actualización desde 0.99.26. Consulta `CAMBIOS-v0.99.27.md`.
+Actualización desde 0.99.27. Consulta `CAMBIOS-v0.99.28.md`.
 
 # Kundari 0.99.18 · Membresía, ajustes y mascota
 
