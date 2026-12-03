@@ -1,5 +1,5 @@
 // Voluntary beta checklist. No network requests or library/account access.
-export const betaRelease567='0.99.9';
+export const betaRelease567='0.99.10';
 export const cases567=Object.freeze([
  ['open','Inicio y navegación','Abre Inicio, Biblioteca y Ajustes; vuelve a Inicio.'],
  ['note','Editor y persistencia','Crea un apunte ficticio, edítalo, recarga y comprueba su contenido.'],

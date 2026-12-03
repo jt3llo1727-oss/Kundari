@@ -24,7 +24,7 @@ export function stateOK(s){
  }
  if(s.audioLearning!==undefined&&(!Array.isArray(s.audioLearning)||s.audioLearning.length>100||!s.audioLearning.every(validEpisode)||!unique(s.audioLearning)))return false;
  if(s.workspaceItems!==undefined&&(!Array.isArray(s.workspaceItems)||!s.workspaceItems.every(x=>identified(x)&&string(x.title)&&['todo','doing','done'].includes(x.status))||!unique(s.workspaceItems)))return false;
- if(s.routines27!==undefined){const r=s.routines27;if(!record(r)||!Array.isArray(r.items)||r.items.length>5000||!r.items.every(x=>identified(x)&&string(x.title)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time)&&Array.isArray(x.days)&&x.days.length>0&&x.days.every(d=>Number.isInteger(d)&&d>=0&&d<=6))||!unique(r.items)||!record(r.done)||!Object.values(r.done).every(x=>Array.isArray(x)&&x.every(string)))return false;}
+ if(s.routines27!==undefined){const r=s.routines27;if(!record(r)||!Array.isArray(r.items)||r.items.length>5000||!r.items.every(x=>identified(x)&&string(x.title)&&(x.time===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time))&&Array.isArray(x.days)&&x.days.length>0&&x.days.every(d=>Number.isInteger(d)&&d>=0&&d<=6))||!unique(r.items)||!record(r.done)||!Object.values(r.done).every(x=>Array.isArray(x)&&x.every(string)))return false;}
  if(s.profile.openNotes!==undefined&&(!Array.isArray(s.profile.openNotes)||!s.profile.openNotes.every(string)))return false;
  if(s.trash!==undefined&&(!Array.isArray(s.trash)||!s.trash.every(x=>record(x)&&noteOK(x.note)&&Number.isFinite(x.deletedAt))))return false;
  return unique([...s.notes,...trashEntries(s).map(x=>x.note)])&&unique([...s.files,...s.audio])&&['folders','tasks','cards'].every(k=>unique(s[k]));
