@@ -21,6 +21,37 @@ with sync_playwright() as p:
 
  page.wait_for_selector('#k900-first form',timeout=8000);page.locator('#k900-first button').click();page.wait_for_selector('.ki-entry-card');page.locator('[data-action=identity-local]').click();page.locator('[data-action=onboard-finish]').click();page.wait_for_selector('.k538-tour');page.locator('[data-tour=done]').click();page.locator('[data-tour=pause]').click()
  page.evaluate("window.__accountMock=true;__setFree();__newNote()")
+ # 0.99.27: exercise actual keyboard shortcuts, ribbon buttons and document isolation.
+ page.locator('#note-title').fill('Historial prueba')
+ page.locator('#editor').click()
+ page.keyboard.insert_text('Primera edición')
+ assert 'Primera edición' in page.locator('#editor').inner_text()
+ page.keyboard.press('Meta+z')
+ assert 'Primera edición' not in page.locator('#editor').inner_text()
+ page.keyboard.press('Meta+Shift+z')
+ assert 'Primera edición' in page.locator('#editor').inner_text()
+ # Use real commands in compact toolbar: k281 button or value-based binding.
+ undo=page.locator('.k281-compact :is([data-k281-cmd=undo],[data-k281-value=undo])').first
+ redo=page.locator('.k281-compact :is([data-k281-cmd=redo],[data-k281-value=redo])').first
+ undo.click(); assert 'Primera edición' not in page.locator('#editor').inner_text()
+ redo.click(); assert 'Primera edición' in page.locator('#editor').inner_text()
+ page.locator('#note-title').fill('Título cambiado');page.keyboard.press('Control+z');assert page.locator('#note-title').input_value()=='Historial prueba'
+ page.keyboard.press('Control+y');assert page.locator('#note-title').input_value()=='Título cambiado'
+ print('PASS: real document undo/redo keyboard, ribbon and title')
+ # New note and default direct paste, no chooser.
+ page.evaluate('__newNote()')
+ page.locator('#editor').click()
+ page.evaluate('''()=>{const ed=document.querySelector('#editor'),r=document.createRange();r.selectNodeContents(ed.querySelector('.k215-sheet')||ed);r.collapse(true);getSelection().removeAllRanges();getSelection().addRange(r);const c=new DataTransfer();c.setData('text/html','<style>.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:#fde7e7;border-left:8px solid #a52532;border-radius:8px;padding:14px}tr:nth-child(even){background:#fff5e8}</style><div class="cols"><div class="card">Tarjeta A</div><div class="card">Tarjeta B</div></div><table><tbody><tr><td>Uno</td></tr><tr><td>Dos</td></tr></tbody></table>');ed.dispatchEvent(new ClipboardEvent('paste',{clipboardData:c,bubbles:true,cancelable:true}));}''')
+ page.wait_for_selector('#editor .k9927-rich')
+ assert page.locator('#editor .k9927-rich [style*="grid-template-columns"]').count()==1
+ assert page.locator('#editor .k9927-rich [style*="border-left-width:8px"]').count()==2
+ assert page.locator('#editor tr').nth(1).evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(255, 245, 232)'
+ n=page.evaluate('__state().notes.find(n=>n.html.includes("Tarjeta A"))');assert n
+ page.keyboard.press('Meta+z');assert 'Tarjeta A' not in page.locator('#editor').inner_text()
+ page.keyboard.press('Meta+Shift+z');assert 'Tarjeta A' in page.locator('#editor').inner_text()
+ page.evaluate('__openNote('+json.dumps(n['id'])+')');assert page.locator('#editor .k9927-rich [style*="grid-template-columns"]').count()==1
+ print('PASS: direct rich paste, cards, grid, nth-child, undo/redo and reopen')
+ page.evaluate('__newNote();__state().profile.paste9926="ask"')
  page.locator('#note-title').fill('Estado de choque')
  # Use actual visible ribbon to test reversible formatting and reset.
  title=page.locator('#note-title');title.click()
@@ -77,6 +108,20 @@ with sync_playwright() as p:
  assert page.locator('#editor .k16-cols').count()==1
  assert page.locator('#editor .k216-block').locator('input').count()==2
  print('PASS: fixture import with four original SVG schematics, two formulae, table, native calculator and columns')
- page.screenshot(path=str(output/'Kundari-09926-pegado.png'))
+ page.screenshot(path=str(output/'Kundari-09927-pegado.png'))
  print('PASS: HTML table, SVG, missing image, dangerous handlers, Markdown table, MathML edit and reopen, native block data')
+ # Optional real user fixture; not included in repository or version control.
+ import os
+ sample=os.environ.get('KUNDARI_TRIAGE_HTML')
+ if sample:
+  triage=Path(sample).read_text()
+  page.evaluate("""async html=>{await __import26(new File([html],'Triage - prueba.html',{type:'text/html'}));}""",triage)
+  assert page.locator('#editor h3').count()>=5
+  assert page.locator('#editor h2').first.evaluate('e=>getComputedStyle(e).display')=='block'
+  assert page.locator('#editor h2').first.evaluate('e=>getComputedStyle(e).backgroundColor')=='rgba(0, 0, 0, 0)'
+  assert not page.locator('#editor .k9927-rich').first.inner_text().startswith('Triage y valoración primaria')
+  assert page.locator('#editor [style*="border-left-width:8px"]').count()==5
+  assert page.locator('#editor tbody tr').nth(1).evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(255, 245, 232)'
+  page.screenshot(path=str(output/'Kundari-09927-triage-prueba.png'))
+  print('PASS: user HTML triage five color cards, table row styling')
  b.close()
