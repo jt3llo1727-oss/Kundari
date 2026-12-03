@@ -1,3 +1,7 @@
+# Kundari 0.99.14 · Acceso claro, guía de bienvenida y exportación
+
+Consulta CAMBIOS-v0.99.14.md. Parche acumulativo desde 0.99.12; incluye 0.99.13.
+
 # Kundari 0.99.12 · Accesibilidad cognitiva
 
 Consulta CAMBIOS-v0.99.12.md. Actualización acumulativa desde 0.99.10.
