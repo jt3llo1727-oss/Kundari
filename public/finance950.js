@@ -13,3 +13,16 @@ export async function mountFinance950(root,request,admin=false,selectedPlan=''){
  root.onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a==='admin')run(()=>call('admin','POST',{secret:secret()}));if(a==='order')run(()=>call('order','POST',{product:b.dataset.id}));if(a==='trial')run(()=>call('trial','POST',{}));if(a==='refresh')run(()=>call('orders'));if(a==='cancel'&&confirm('¿Cancelar esta simulación?'))run(()=>call('cancel','POST',{id:b.dataset.id,confirm:true}));if(a==='review'){const test=b.dataset.test==='true',r=b.closest('[data-row]');if(!confirm(test?'¿Revisar esta simulación?':'¿Confirmar que la operación, el importe y el comprador se verificaron en la cuenta receptora?'))return;run(()=>call('review','POST',{secret:secret(),id:b.dataset.id,status:b.dataset.value,simulation:test,...(test?{}:{tracking:r.querySelector('[name=tracking]').value,cents:Math.round(Number(r.querySelector('[name=amount]').value)*100),bankVerified:r.querySelector('[name=verified]').checked})}));}if(a==='export'&&data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='Kundari-finanzas.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}};
  if(admin)draw();else await run(()=>call('orders'));
 }
+
+// Never send users to a real checkout in simulation or with an unverified server response.
+export async function checkout995(request,product){
+ if(!Object.hasOwn(links990,product))throw Error('Selecciona una membresía.');
+ const data=await request('finance950/orders');
+ if(data.access?.role==='founder')throw Error('Tu cuenta de fundadora no necesita comprar una membresía.');
+ if(data.mode!=='mp-review')throw Error('Los cobros reales todavía no están habilitados. No se ha realizado ningún cargo.');
+ if(data.orders.some(o=>!o.test&&o.status==='pending'))throw Error('Ya tienes un pedido pendiente. Consulta Mis pedidos antes de volver a pagar.');
+ const updated=await request('finance950/order','POST',{product});
+ const order=updated.orders.find(o=>!o.test&&o.status==='pending'&&o.provider==='mercadopago'&&o.product===product);
+ if(updated.mode!=='mp-review'||!order||order.checkoutUrl!==links990[product])throw Error('No se pudo verificar el enlace de pago. Consulta Mis pedidos.');
+ return order.checkoutUrl;
+}

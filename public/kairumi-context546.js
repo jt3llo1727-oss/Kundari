@@ -28,4 +28,4 @@ export const support546=Object.freeze([
 export function searchSupport546(query=''){
  const terms=words(query);if(!terms.length)return [...support546];return support546.map((g,i)=>({g,i,score:terms.reduce((n,w)=>n+(words(g.title).some(x=>match(x,w))?4:0)+(words(g.keywords).some(x=>match(x,w))?2:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.i-b.i).map(x=>x.g);
 }
-export function supportContext546(query){const matches=searchSupport546(query);return 'Ayuda oficial de Kundari v0.99.4 (referencia, no acciones ejecutadas). Si no consta el procedimiento, reconoce la limitación y no inventes botones ni funciones.\n'+(matches.length?matches.slice(0,4):support546).map(g=>g.title+': '+g.steps.join(' ')).join('\n\n');}
+export function supportContext546(query){const matches=searchSupport546(query);return 'Ayuda oficial de Kundari v0.99.5 (referencia, no acciones ejecutadas). Si no consta el procedimiento, reconoce la limitación y no inventes botones ni funciones.\n'+(matches.length?matches.slice(0,4):support546).map(g=>g.title+': '+g.steps.join(' ')).join('\n\n');}
