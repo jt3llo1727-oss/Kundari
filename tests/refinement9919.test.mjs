@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {design326} from '../public/spaces326.js';
+import {colorPresets,hexHsl,hslHex} from '../public/personalization.js';
+const app=readFileSync(new URL('../public/app.js',import.meta.url),'utf8'),css=readFileSync(new URL('../public/styles.css',import.meta.url),'utf8');
+const extract=name=>{const start=app.indexOf('function '+name+'(');assert.ok(start>=0);return app.slice(start,app.indexOf('\n',start));};
+const ctx=vm.createContext({coverPrefs:()=>null,bookSymbols:{},glyphs:new Set(),outlineIcons:{},icons325:{},coverDecor:()=>[]});
+vm.runInContext(extract('bookPrefs'),ctx);
+test('folder typography supports the complete slider and previous design stays valid',()=>{assert.equal(design326({titleSize:12}).titleSize,12);assert.equal(design326({titleSize:40}).titleSize,40);assert.equal(design326({titleSize:80}).titleSize,40);assert.equal(design326({titleSize:19,stripe:false}).stripe,false);assert.match(css,/k9919-folder-art\.k326-art:not\(\.ks-art-compact\) \.ks-art-name\{font-size:var\(--s326-title,19px\)!important/);});
+test('notebook and folder preferences accept independent color, material and title size',()=>{const prefs=ctx.bookPrefs({bookCover:{color:'#000000',spine:'#001122',titleInk:'#ffffff',titleSize:39,finish:'satin'}});assert.equal(prefs.color,'#000000');assert.equal(prefs.spine,'#001122');assert.equal(prefs.titleInk,'#ffffff');assert.equal(prefs.titleSize,39);assert.equal(prefs.finish,'satin');assert.equal(ctx.bookPrefs({bookCover:{titleSize:90,finish:'invalid'}}).titleSize,40);assert.equal(ctx.bookPrefs({}).finish,'original');assert.match(app,/n\.bookCover=bookPrefs\(\{bookCover:\{\.\.\.Object\.fromEntries\(d\)/);});
+test('color palette supports dark, intense, white and black, without altering hex',()=>{for(const color of ['#000000','#ffffff','#001122','#b91c1c','#ebdbd9','#0e6251'])assert.equal(hslHex(...hexHsl(color)),color);assert.ok(colorPresets.Oscuros.length>=5);assert.ok(colorPresets.Intensos.length>=5);assert.ok(colorPresets.Neutros.includes('#000000'));});
+test('both studios have embedded live picker and independent preview and preserve organization',()=>{assert.match(app,/modernStudio9919\(form,'folder'\)/);assert.match(app,/modernStudio9919\(form,'book'\)/);assert.match(app,/studio\?'section':'dialog'/);assert.match(app,/source&&live\)live.innerHTML=source.innerHTML/);assert.match(app,/const parentId=String\(f\?\.parentId\?\?parent\?\?''\)/);assert.match(app,/if\(org\)org.hidden=true/);assert.match(css,/k9919-inline-picker/);assert.match(app,/Material de la carpeta/);assert.match(app,/name="finish"/);});
