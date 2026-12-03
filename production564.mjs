@@ -34,7 +34,7 @@ export async function createProduction564(config,root=fileURLToPath(new URL('./p
   res.setHeader('Strict-Transport-Security','max-age=86400');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('X-Content-Type-Options','nosniff');
   if(!req.url.startsWith('/')||req.url.startsWith('//'))return reply(400,{error:'Solicitud inválida.'});
   const path=new URL(req.url,config.origin).pathname;
-  if(path==='/healthz'&&req.method==='GET'){try{await access(directory,constants.R_OK|constants.W_OK);return reply(200,{status:'ready',mode:config.mode,release:'0.99.7',payments:'disabled'});}catch{return reply(503,{status:'unavailable'});}}
+  if(path==='/healthz'&&req.method==='GET'){try{await access(directory,constants.R_OK|constants.W_OK);return reply(200,{status:'ready',mode:config.mode,release:'0.99.9',payments:'disabled'});}catch{return reply(503,{status:'unavailable'});}}
   if(path==='/api'||path.startsWith('/api/')){
    if(req.headers.origin&&req.headers.origin!==config.origin||req.headers['sec-fetch-site']==='cross-site')return reply(403,{error:'Origen no autorizado.'});
    if(await fx910(req,res,path))return;
@@ -46,6 +46,6 @@ export async function createProduction564(config,root=fileURLToPath(new URL('./p
  });
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
- const config=config564();const server=await createProduction564(config);server.on('error',e=>{console.error('Error de inicio:',e.code||'servidor');process.exitCode=1;});server.listen(config.port,'0.0.0.0',()=>console.log(`Kundari 0.99.7 · ${config.mode} · detrás del proxy HTTPS para ${config.domain}`));
+ const config=config564();const server=await createProduction564(config);server.on('error',e=>{console.error('Error de inicio:',e.code||'servidor');process.exitCode=1;});server.listen(config.port,'0.0.0.0',()=>console.log(`Kundari 0.99.9 · ${config.mode} · detrás del proxy HTTPS para ${config.domain}`));
  for(const signal of ['SIGTERM','SIGINT'])process.once(signal,()=>{server.close(()=>process.exit(0));setTimeout(()=>process.exit(1),10000).unref();});
 }
