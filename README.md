@@ -1,3 +1,11 @@
+# Kundari 0.99.12 · Accesibilidad cognitiva
+
+Consulta CAMBIOS-v0.99.12.md. Actualización acumulativa desde 0.99.10.
+
+# Kundari v0.99.11 — Kiremi, Mi perfil y membresías
+
+Actualización visual y de transparencia. Consulta [CAMBIOS-v0.99.11.md](CAMBIOS-v0.99.11.md). Los nuevos precios Pro, Plus y Max son información de próximos planes; no se habilitan cobros.
+
 # Kundari v0.99.7 — Ajustes y compra directa
 
 Consulta [CAMBIOS-v0.99.7.md](CAMBIOS-v0.99.7.md) para la actualización, activación supervisada y limitaciones.
