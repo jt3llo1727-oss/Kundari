@@ -1,6 +1,6 @@
-# Kundari v0.99.6 — Ajustes y compra directa
+# Kundari v0.99.7 — Ajustes y compra directa
 
-Consulta [CAMBIOS-v0.99.6.md](CAMBIOS-v0.99.6.md) para la actualización, activación supervisada y limitaciones.
+Consulta [CAMBIOS-v0.99.7.md](CAMBIOS-v0.99.7.md) para la actualización, activación supervisada y limitaciones.
 
 # Kundari v0.99.2 — Personalización y membresías
 
