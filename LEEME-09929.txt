@@ -1,0 +1,12 @@
+Kundari 0.99.29 — desde 0.99.28
+En Codespaces, subir el ZIP y ejecutar:
+unzip -o Kundari-actualizacion-09929.zip
+git apply --check actualizar-09929.patch && git apply actualizar-09929.patch
+node -p "require('./package.json').version"
+npm run check && npm test
+git add -u
+git add CAMBIOS-v0.99.29.md tests/workspace9929_isolated.py
+git status --short
+git commit -m "Kundari v0.99.29"
+git push origin main
+En Render, Deploy latest commit. Comprobar /healthz y /actualizar. No borrar datos.

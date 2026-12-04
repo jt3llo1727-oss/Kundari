@@ -1,0 +1,11 @@
+Kundari 0.99.27 — aplicar sobre commit 9bf554f (versión 0.99.26).
+En el repositorio de Codespaces:
+unzip -o Kundari-actualizacion-09927.zip
+git apply --check actualizar-09927.patch && git apply actualizar-09927.patch
+node -p "require('./package.json').version"
+npm run check && npm test
+git add -u
+git add CAMBIOS-v0.99.27.md public/history9927.js tests/history9927.test.mjs
+git commit -m "Kundari v0.99.27"
+git push origin main
+En Render: Deploy latest commit; verificar /healthz y entrar a /actualizar. No borrar datos.

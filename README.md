@@ -1,6 +1,6 @@
-# Kundari 0.99.30 · Espacio de edición y recorte visual
+# Kundari 0.99.31 · Sincronización segura entre dispositivos
 
-Actualización desde 0.99.28. Consulta `CAMBIOS-v0.99.30.md`.
+Actualización acumulativa desde 0.99.30. Consulta `CAMBIOS-v0.99.31.md` y `deploy/SINCRONIZACION-9931.md`.
 
 # Kundari 0.99.18 · Membresía, ajustes y mascota
 
