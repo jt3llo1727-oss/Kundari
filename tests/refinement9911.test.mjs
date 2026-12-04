@@ -13,7 +13,7 @@ test('9911: renewal reminders use confirmed server access, 48 and 24 h, daily ex
  assert.equal(renewalNotices9911(a,now).length,1);assert.equal(renewalNotices9911(a,now+24*3600000).length,2);assert.equal(renewalNotices9911(a,a.end).length,0);assert.equal(renewalNotices9911({...a,role:'founder'},now).length,0);assert.equal(renewalNotices9911({...a,plan:'day',end:now+3*3600000},now).length,1);assert.equal(renewalNotices9911({...a,active:false},now).length,0);
 });
 test('9911: pricing proposal explicitly not purchasable, preserves separate names and periods',()=>{
- assert.deepEqual(proPrices9911,{day:49,week:139,fortnight:199,month:299,quarter:799,semester:1499,year:2499});assert.deepEqual(aiExtras9911,{essential:0,plus:59,max:199});const html=membershipGuide9911();assert.match(html,/todavía no contratables/);assert.match(html,/\+\$59 MXN\/mes/);assert.match(html,/\+\$199 MXN\/mes/);assert.match(html,/1,199/);assert.doesNotMatch(html,/<button|checkoutUrl/);
+ assert.deepEqual(proPrices9911,{day:49,week:139,fortnight:199,month:299});assert.deepEqual(aiExtras9911,{essential:0,plus:59,max:199});const html=membershipGuide9911();assert.match(html,/todavía no contratables/);assert.match(html,/\+\$59 MXN\/mes/);assert.match(html,/\+\$199 MXN\/mes/);assert.match(html,/1,199/);assert.doesNotMatch(html,/<button|checkoutUrl/);
 });
 test('9911: session consent is revocable and account scoped; no automatic cloud memory',async()=>{
  let allowed=false,scope='account:test%40example.test',calls=[];

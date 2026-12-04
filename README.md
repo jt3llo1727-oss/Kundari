@@ -408,32 +408,3 @@ Desactivado por defecto. Para habilitar conversación de texto autenticada en Re
 
 ### Beta privada (v0.70.0)
 Consulta [CAMBIOS-v0.70.0.md](CAMBIOS-v0.70.0.md) para el panel de revisión y los requisitos de una beta controlada. No se activa acceso público ni se recogen informes automáticamente.
-
-### Paquete 1 · 0.99.34
-
-Primera revisión acumulativa de interfaz, editor y personalización sobre 0.99.31. Consulta [CAMBIOS-v0.99.34.md](CAMBIOS-v0.99.34.md) para el alcance real, las pruebas ejecutadas y las limitaciones antes de desplegar.
-
-### Paquete 2 · 0.99.37
-
-Primera revisión acumulativa de herramientas, estudio, productividad y Voice sobre 0.99.34. Consulta [CAMBIOS-v0.99.37.md](CAMBIOS-v0.99.37.md) para alcance real, pruebas y limitaciones.
-
-### Paquete 3 · 0.99.39
-Revisión acumulativa de IA y membresías. **El piloto presupuestario está apagado por defecto.** Lee [CAMBIOS-v0.99.39.md](CAMBIOS-v0.99.39.md) antes de habilitarlo; requiere migración de Supabase, tarifas verificadas y una única instancia.
-
-## Paquete 4 · 0.99.41
-Consulta [cambios](CAMBIOS-v0.99.41.md) y [activación segura](deploy/PILOTO-9941.md). La colaboración de texto y moderación son pilotos; StoreKit 2 y publicación nativa siguen pendientes.
-
-## Paquete 5 · 0.99.45
-Primera capa del Kundari Design System y búsqueda local por categorías, filtros de widgets y Ajustes, mejoras de teclado en el editor y el estudio. Consulte [alcance, matriz de auditoría y limitaciones](CAMBIOS-v0.99.45.md). No requiere nuevas variables ni migraciones; siguen vigentes las instrucciones de los pilotos 9939 y 9941, desactivados por defecto.
-
-## Paquete 6 · 0.99.50
-Primera revisión acumulativa de experiencia integral. Consulta [cambios y pruebas](CAMBIOS-v0.99.50.md). Sin migraciones nuevas; los pilotos anteriores permanecen sujetos a sus instrucciones de activación.
-
-## 0.99.55 · Consolidación comercial
-Consulta [CAMBIOS-v0.99.55.md](CAMBIOS-v0.99.55.md) y [la revisión previa al lanzamiento](deploy/REVISION-9955.md). Esta entrega acumulativa mantiene las activaciones anteriores; no habilita StoreKit ni comercializa Pro.
-
-## 0.99.59 · Productividad inteligente
-Consulta [CAMBIOS-v0.99.59.md](CAMBIOS-v0.99.59.md). Captura rápida, propuesta local de plan flexible, una cosa a la vez y continuidad básica. No requiere migraciones adicionales ni habilita servicios comerciales.
-
-## 0.99.63 · Aprendizaje inteligente
-Consulta [CAMBIOS-v0.99.63.md](CAMBIOS-v0.99.63.md). Mi aprendizaje con autorización local, planes de examen y Mi repaso conectado a los registros reales de estudio. Sin nuevas migraciones ni variables de entorno.

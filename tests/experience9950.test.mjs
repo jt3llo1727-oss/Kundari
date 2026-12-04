@@ -1,8 +1,0 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import {visibleNotices9950,dismissNotice9950,capacityText9950,studyMatches9950,deckSummary9950} from '../public/experience9950.js';
-test('notification categories, unread and archived do not modify actual reminders',()=>{const items=[{id:'1',category:'tasks'},{id:'2',category:'agenda'},{id:'3',category:'versions'}];const before=JSON.stringify(items);assert.deepEqual(visibleNotices9950(items,['1'],['2'],'unread').map(x=>x.id),['3']);assert.deepEqual(visibleNotices9950(items,[],[],'tasks').map(x=>x.id),['1']);assert.deepEqual(visibleNotices9950(items,[],['2'],'dismissed').map(x=>x.id),['2']);assert.equal(JSON.stringify(items),before);});
-test('archive and restore are idempotent',()=>{assert.deepEqual(dismissNotice9950(['a'],'a'),['a']);assert.deepEqual(dismissNotice9950(['a'],'a',true),[]);assert.deepEqual(dismissNotice9950(undefined,'b'),['b']);});
-test('capacity copy uses server values and does not promise absent quotas',()=>{assert.match(capacityText9950({remaining:{quick:149,advanced:4}}),/149 rápidas y 4 avanzadas/);assert.doesNotMatch(capacityText9950(null),/150|5 solicitudes|ilimitada/);});
-test('study search is accent insensitive and supports several terms',()=>{assert.ok(studyMatches9950('Vía aérea: oxígeno','oxigeno via'));assert.ok(!studyMatches9950('Vía aérea','cardiologia'));});
-test('deck statistics are derived from actual cards and review dates',()=>{const cards=[{subject:'A',due:10,reviews:1},{subject:'A',due:50,reviews:2},{subject:'B'}];assert.deepEqual(deckSummary9950(cards,20),[{subject:'A',total:2,due:1,reviewed:2},{subject:'B',total:1,due:1,reviewed:0}]);});
