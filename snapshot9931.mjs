@@ -4,8 +4,8 @@ import {createHash,randomBytes} from 'node:crypto';
 import {gzip,gunzip} from 'node:zlib';
 import {promisify} from 'node:util';
 const zip=promisify(gzip),unzip=promisify(gunzip);
-export const snapshotMax9931=64*1024*1024,archiveMax9931=80*1024*1024;
-const partSize=512*1024, maxParts=200;
+export const snapshotMax9931=128*1024*1024,archiveMax9931=160*1024*1024;
+const partSize=512*1024, maxParts=400;
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const validHash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 export function isManifest9931(v){return v?.format==='kundari-snapshot9931';}
