@@ -1,0 +1,6 @@
+// Shared catalog: proposed capacities, not a grant of access. Server resolves plan.
+export const levels9939=Object.freeze({free:Object.freeze({quick:150,advanced:5,storageMB:500,transcription:30,podcasts:1,spaces:2,history:7}),premium:Object.freeze({quick:1000,advanced:75,storageMB:10000,transcription:300,podcasts:10,spaces:15,history:90}),pro:Object.freeze({quick:2500,advanced:200,storageMB:30000,transcription:900,podcasts:30,spaces:50,history:365})});
+export const proPrices9939=Object.freeze({day:49,week:139,fortnight:199,month:299,quarter:799,semester:1499,year:2499});
+export function tier9939(access){return access?.active===true?'premium':'free';} // no Pro entitlement until a verified grant exists
+export function mode9939(route,profile){return route==='chat'&&profile==='quick'?'quick':'advanced';}
+export const comparison9939=Object.freeze([['Escritura, notas y organización','Completa','Completa','Completa'],['Colores y temas','Todos','Todos','Todos'],['Mensajes rápidos / mes','150','1,000','2,500'],['Consultas avanzadas / mes','5','75','200'],['Nube (objetivo)','500 MB','10 GB','30 GB'],['Transcripción (objetivo)','30 min','300 min','900 min'],['Podcasts (objetivo)','1','10','30'],['Espacios colaborativos (objetivo)','2','15','50'],['Historial (objetivo)','7 días','90 días','365 días']]);

@@ -1,5 +1,6 @@
 import {plans} from './billing.js';
-export const proPrices9911=Object.freeze({day:49,week:139,fortnight:199,month:299});
+import {proPrices9939} from './benefits9939.js';
+export const proPrices9911=proPrices9939;
 export const aiExtras9911=Object.freeze({essential:0,plus:59,max:199});
 const money=n=>'$'+n.toLocaleString('es-MX')+' MXN';
 export function membershipGuide9911(part='all'){

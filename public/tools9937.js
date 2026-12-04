@@ -1,0 +1,17 @@
+// Shared tool directory and productivity queries. No changes to resource schemas.
+export const toolGroups9937 = Object.freeze([
+ {name:'Estudio y aprendizaje',items:[['study','Flashcards','study','cards'],['bank','Banco de preguntas','study','bank'],['exam','Simulador de exámenes','study','exam'],['errors','Repaso de errores','study','errors'],['progress','Progreso académico','study','stats'],['learning9963','Mi aprendizaje','study','my-learning'],['review9963','Mi repaso','study','my-review'],['examplan9963','Preparar examen','study','exam-plan'],['learning','Recursos de estudio','learning'],['classic','Estudio clásico','study-classic']]},
+ {name:'Productividad y organización',items:[['workspace','Pendientes y Mi día','workspace'],['routines','Rutinas recurrentes','routines'],['agenda','Agenda y calendario','agenda'],['focus','Concentración','focus'],['capture9959','Captura rápida','productivity9959','capture'],['plan9959','Reorganizar mi día','productivity9959','plan'],['single9959','Una cosa a la vez','productivity9959','single'],['resume9959','Continuar','productivity9959','resume']]},
+ {name:'Creación y diseño',items:[['design','Plantillas y diseño','design'],['spaces','Carpetas y cuadernos','spaces']]},
+ {name:'Audio y voz',items:[['audio','Grabaciones y transcripciones','audio'],['audio-learning','Audio Learning','audio-learning']]},
+ {name:'Lectura e investigación',items:[['library','Biblioteca documental','library'],['research','Mesa de investigación','study','research']]},
+ {name:'Inteligencia artificial',items:[['kairumi','Kiremi y Kairumi','kairumi']]},
+ {name:'Utilidades',items:[['home','Inicio','home'],['pet','Mi pequeño mundo','pet'],['market','Comunidad y tienda','market'],['settings','Ajustes','settings'],['help','Centro de ayuda','help']]}
+]);
+export const tools9937=toolGroups9937.flatMap(g=>g.items);
+export const normalize9937=v=>String(v??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();
+export function filterTools9937(query){const q=normalize9937(query);return toolGroups9937.map(g=>({...g,items:g.items.filter(t=>normalize9937(g.name+' '+t[1]).includes(q))})).filter(g=>g.items.length);}
+export function favoriteTools9937(values){return [...new Set(Array.isArray(values)?values:['study','workspace','agenda','focus'])].filter(x=>tools9937.some(t=>t[0]===x)).slice(0,12);}
+export const priorityNames9937={urgent:'Urgente',high:'Alta',normal:'Normal',low:'Baja',none:'Sin prioridad'};
+export function filterTasks9937(tasks,{view='open',query='',priority='',subject='',today='',sort='date'}={}){const q=normalize9937(query),rank={urgent:0,high:1,normal:2,low:3,none:4};return tasks.filter(t=>t&&t.id&&!t.demo362&&(!t.kind||t.kind==='task')).filter(t=>(view==='all'||view==='done'&&t.done||view==='open'&&!t.done||view==='today'&&!t.done&&t.date===today||view==='upcoming'&&!t.done&&t.date>today||view==='late'&&!t.done&&t.date&&t.date<today)&&(!priority||(t.priority||'normal')===priority)&&(!subject||t.subject===subject)&&(!q||normalize9937([t.title,t.marker9910,t.details9930,t.notes9937].join(' ')).includes(q))).sort((a,b)=>sort==='priority'?(rank[a.priority||'normal']??4)-(rank[b.priority||'normal']??4)||String(a.date||'9999').localeCompare(String(b.date||'9999')):String(a.date||'9999').localeCompare(String(b.date||'9999'))||String(a.time||'99:99').localeCompare(String(b.time||'99:99')));}
+export function examAnswered9937(q,a){return q.options?Number.isInteger(a?.choice)&&a.choice>=0&&a.choice<q.options.length:typeof a?.text==='string'&&!!a.text.trim();}
