@@ -1,6 +1,6 @@
-# Kundari 0.99.29 · Espacio de edición y recorte visual
+# Kundari 0.99.30 · Espacio de edición y recorte visual
 
-Actualización desde 0.99.28. Consulta `CAMBIOS-v0.99.29.md`.
+Actualización desde 0.99.28. Consulta `CAMBIOS-v0.99.30.md`.
 
 # Kundari 0.99.18 · Membresía, ajustes y mascota
 

@@ -35,13 +35,13 @@ async function compressedAsset590(file,info){
  })().catch(()=>null).finally(()=>pending590.delete(key));
  pending590.set(key,task);return task;
 }
-const release520=JSON.parse(readFileSync(new URL('./public/release.json',import.meta.url),'utf8')).version;
+const metadata520=JSON.parse(readFileSync(new URL('./public/release.json',import.meta.url),'utf8')), release520=metadata520.version, build520=metadata520.build||release520;
 export async function static520(req,res,root){
  if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'});return res.end();}
  try{
   let p=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
   const versioned=p.startsWith('/_kundari/');
-  if(versioned){const match=/^\/_kundari\/(\d+\.\d+\.\d+)\/((?:[\w.-]+\/)*[\w.-]+)$/.exec(p);if(!match||match[1]!==release520||match[2].split('/').some(x=>x==='.'||x==='..')||!(/^(?:assets|vendor)\//.test(match[2])||/^[\w.-]+\.(?:js|mjs|css)$/.test(match[2]))){res.writeHead(404,{'Cache-Control':'no-store'});return res.end();}p='/'+match[2];}
+  if(versioned){const match=/^\/_kundari\/(\d+\.\d+\.\d+(?:-r\d+)?)\/((?:[\w.-]+\/)*[\w.-]+)$/.exec(p);if(!match||match[1]!==build520||match[2].split('/').some(x=>x==='.'||x==='..')||!(/^(?:assets|vendor)\//.test(match[2])||/^[\w.-]+\.(?:js|mjs|css)$/.test(match[2]))){res.writeHead(404,{'Cache-Control':'no-store'});return res.end();}p='/'+match[2];}
   if(p==='/actualizar')p='/index.html';
   const f=resolve(root,'.'+(p==='/'?'/index.html':p)),base=await realpath(root);
   if(!f.startsWith(root+sep)){res.writeHead(403);return res.end();}
