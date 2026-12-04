@@ -3106,7 +3106,3 @@ body[data-appearance=dark].editor-space .main .writing-workspace[data-tool-layou
 body[data-appearance=dark].editor-space .main .writing-workspace[data-tool-layout][data-k533-tab] .k281-compact .k533-tabs>button.k533-tab[data-id]{color:#e8e8ed!important;background:#25262b!important;border-color:#414249!important}
 body[data-appearance=dark].editor-space .main .writing-workspace[data-tool-layout][data-k533-tab] .k281-compact .k533-tabs>button.k533-tab[data-id][aria-pressed=true]{color:#fff!important;background:#414047!important}
 }
-
-/* 0.99.31: readable sync diagnostics in every theme, including dark settings. */
-body :is(#k995-inline-account,#modal .k572-account) .sync559-result:not(:empty){background:#F2F6FA!important;color:#22364A!important;border:1px solid #BACBDC!important;padding:14px!important;line-height:1.55!important;overflow-wrap:anywhere!important;}
-body :is(#k995-inline-account,#modal .k572-account) .sync559-result:not(:empty) :is(p,span,strong,.muted){color:#22364A!important;}
