@@ -411,3 +411,6 @@ Consulta [CAMBIOS-v0.70.0.md](CAMBIOS-v0.70.0.md) para el panel de revisión y l
 
 ## Editor 0.99.33 (candidata)
 Consulta [CAMBIOS-v0.99.33.md](CAMBIOS-v0.99.33.md).
+
+## Editor híbrido 0.99.34
+Consulta [CAMBIOS-v0.99.34.md](CAMBIOS-v0.99.34.md).

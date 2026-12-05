@@ -5,7 +5,7 @@ const source=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
 const css=readFileSync(new URL('../public/styles.css',import.meta.url),'utf8');
 const editor=source.slice(source.indexOf('function mountEditorial9932(){'),source.indexOf('\nfunction ',source.indexOf('function mountEditorial9932(){')+1));
 test('editorial ribbon mounted on actual editor without replacing document or toolbar controls',()=>{
- assert.match(source,/mountWorkspace9929\(\);mountEditorial9932\(\);restore9929\(\)/);
+ assert.match(source,/mountWorkspace9929\(\);mountEditorial9932\(\);mountHybrid9934\(\);restore9929\(\)/);
  assert.match(editor,/if\(!w\|\|!compact\|\|!tabs\|\|!ed\|\|w\.dataset\.editorial9932\)return/);
  assert.match(editor,/bar\.append\(control\)/);
  assert.match(editor,/tools\.replaceChildren\(favorite\)/);
@@ -33,7 +33,7 @@ test('release and offline cache share the same version',()=>{
  const release=JSON.parse(readFileSync(new URL('../public/release.json',import.meta.url),'utf8'));
  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
  const sw=readFileSync(new URL('../public/sw.js',import.meta.url),'utf8');
- assert.equal(release.version,'0.99.33');
+ assert.equal(release.version,'0.99.34');
  assert.ok(html.includes('/_kundari/'+release.build+'/app.js'));
  assert.ok(sw.includes('kundari-'+release.version+'-release'));
  assert.match(sw,/!p\.startsWith\('assets\/mascotas\/'\)/);
