@@ -46,6 +46,62 @@ with sync_playwright() as p:
   page.locator('.k533-tab[data-id=insert]').click()
   assert not side.is_visible()
  page.set_viewport_size({'width':1440,'height':900})
+ open_tab('insert')
+ gallery=page.locator('.k9945-gallery:not(.k9946-design)')
+ assert gallery.is_visible()
+ assert gallery.locator('.k9945-quick button').count()==4
+ assert gallery.locator('.k9945-group[open]').count()==2
+ for width,height in [(1440,900),(834,1194),(390,844),(320,700)]:
+  page.set_viewport_size({'width':width,'height':height})
+  assert page.locator('.k533-tabs > .k533-tab').count()==6
+  sizes=page.locator('.k533-tabs > .k533-tab').evaluate_all('xs=>xs.map(x=>x.getBoundingClientRect().width)')
+  assert max(sizes)-min(sizes)<2, (width,sizes)
+  assert gallery.evaluate('e=>e.scrollWidth<=e.clientWidth+1'),width
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
+  page.screenshot(path=str(output/f'insertar-{width}.png'))
+ page.set_viewport_size({'width':1440,'height':900})
+ open_tab('design')
+ design=page.locator('.k9946-design')
+ assert design.is_visible()
+ assert design.locator('.k9945-group[open]').count()==2
+ assert page.locator('.k9932-modes').count()==1
+ assert page.locator('.k9943-documents .k9932-modes').is_visible()
+ assert page.locator('.k533-tabs').evaluate('e=>e.getBoundingClientRect().width<=881')
+ for width,height in [(1440,900),(834,1194),(390,844),(320,700)]:
+  page.set_viewport_size({'width':width,'height':height})
+  assert design.evaluate('e=>e.scrollWidth<=e.clientWidth+1'),width
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
+  page.screenshot(path=str(output/f'diseno-{width}.png'))
+ page.set_viewport_size({'width':1440,'height':900})
+ design.get_by_role('button',name='Cuadriculada',exact=True).click()
+ assert page.locator('.editor-wrap').get_attribute('data-paper')=='grid'
+ design.get_by_role('searchbox').fill('Botánico')
+ design.get_by_role('button',name='Botánico',exact=True).click()
+ assert page.locator('.editor-wrap').get_attribute('data-k315-backdrop')=='botanic'
+ design.get_by_role('searchbox').fill('')
+ open_tab('insert')
+ gallery.get_by_role('searchbox').fill('gráficas')
+ assert gallery.locator('[data-insert9945=chart]').is_visible()
+ assert not gallery.locator('[data-insert9945=columns]').is_visible()
+ gallery.get_by_role('searchbox').fill('')
+ gallery.get_by_role('button',name='Columnas',exact=True).click()
+ panel=page.locator('.k9940-panel')
+ assert panel.is_visible() and not page.locator('#modal').is_visible()
+ panel.locator('[name=layout][value="4"]').check()
+ panel.locator('[name=gap]').fill('18')
+ panel.locator('[name=divider]').check()
+ panel.get_by_role('button',name='Insertar',exact=True).click()
+ assert page.locator('#editor .k16-cols-4 > .k16-col').count()==4
+ gallery.get_by_role('button',name='Tabla',exact=True).click()
+ panel.locator('[data-r="4"][data-c="5"]').click()
+ panel.get_by_role('button',name='Insertar tabla').click()
+ assert page.locator('#editor .k338-table tr').count()==4
+ assert page.locator('#editor .k338-table tr').first.locator('th').count()==5
+ gallery.get_by_role('button',name='Mapas mentales',exact=True).click()
+ panel.locator('[name=title]').fill('Concepto')
+ panel.locator('[name=nodes]').fill('Uno\nDos')
+ panel.get_by_role('button',name='Insertar mapa').click()
+ assert page.locator('#editor .k33-block').count()==1
  open_tab('start')
  page.locator('#editor').evaluate("e=>{e.innerHTML='<p>Texto de prueba</p>';e.dispatchEvent(new Event('input',{bubbles:true}));e.focus();const r=document.createRange();r.selectNodeContents(e.firstElementChild);getSelection().removeAllRanges();getSelection().addRange(r);document.dispatchEvent(new Event('selectionchange'));}")
  field=page.locator('#k568-font-size')
