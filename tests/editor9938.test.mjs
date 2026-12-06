@@ -4,10 +4,10 @@ import {readFileSync} from 'node:fs';
 const read=n=>readFileSync(new URL('../'+n,import.meta.url),'utf8');
 const app=read('public/app.js'),css=read('public/styles.css');
 test('context ribbon moves original controls and restores their original locations',()=>{
- assert.match(app,/contextActions\.append\(row\)/);
- assert.match(app,/slot\.after\(row\)/);
- assert.match(app,/formatRibbon\.classList\.toggle\('k9938-format-hidden',show\)/);
- assert.match(app,/contextMore\.addEventListener\('click',\(\)=>setOpen/);
+ assert.match(app,/content\.append\(el\)/);
+ assert.match(app,/slot\.after\(el\)/);
+ assert.match(app,/formatRibbon\.classList\.toggle\('k9938-format-hidden',id!=='start'\)/);
+ assert.match(app,/tabs\.addEventListener\(\x27click\x27/);
  assert.match(css,/\.k281-ribbon\.k9938-format-hidden\{display:none!important\}/);
 });
 test('planning preserves existing form fields and native submission',()=>{
@@ -24,6 +24,6 @@ test('theme-based selection and mobile grid, without hardcoded active pink',()=>
 });
 test('new release cache identity agrees with package version',()=>{
  const pkg=JSON.parse(read('package.json')),release=JSON.parse(read('public/release.json'));
- assert.equal(pkg.version,'0.99.39');assert.equal(release.version,pkg.version);
- assert.equal(release.build,'0.99.39-r1');assert.ok(read('public/sw.js').includes(release.build));
+ assert.equal(pkg.version,'0.99.40');assert.equal(release.version,pkg.version);
+ assert.equal(release.build,'0.99.40-r3');assert.ok(read('public/sw.js').includes(release.build));
 });

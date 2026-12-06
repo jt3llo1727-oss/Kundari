@@ -429,3 +429,15 @@ Consulta [CAMBIOS-v0.99.38.md](CAMBIOS-v0.99.38.md).
 
 ## Editor 0.99.39
 Consulta [CAMBIOS-v0.99.39.md](CAMBIOS-v0.99.39.md).
+
+## Revisión 0.99.39 R2
+Consulta [CAMBIOS-v0.99.39-R2.md](CAMBIOS-v0.99.39-R2.md).
+
+## Editor 0.99.40
+Consulta [CAMBIOS-v0.99.40.md](CAMBIOS-v0.99.40.md).
+
+## Editor 0.99.40 R2
+Consulta [CAMBIOS-v0.99.40-R2.md](CAMBIOS-v0.99.40-R2.md).
+
+## Editor 0.99.40 R3
+Consulta [CAMBIOS-v0.99.40-R3.md](CAMBIOS-v0.99.40-R3.md).

@@ -49,7 +49,7 @@ test('search hides unrelated groups, expands matches and restores original discl
 });
 test('R3 adds category icons and accessible labels without replacing original actions',()=>{
  assert.match(app,/tab\.setAttribute\('aria-label',label\)/);
- assert.match(app,/filterGroups9937\(body,filter\.value,matches9936,openedGroups\)/);
+ assert.match(app,/search\.addEventListener\(\x27input\x27,draw\)/);
  assert.match(css,/0\.99\.37 R3 — compact editorial chrome/);
  assert.match(css,/background:color-mix\(in srgb,var\(--k534-chrome-bg\) 5%,var\(--panel\)\)/);
  assert.match(css,/k9935-category-pane\[data-searching=true\]/);

@@ -27,8 +27,13 @@ export const searchKey9936=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u
 export function matches9936(value,query){const q=searchKey9936(query);return !q||q.split(/\s+/).every(token=>searchKey9936(value).includes(token));}
 // Literal, case-sensitive search within text nodes; never modify markup, URLs or interactive payloads.
 export function offsets9936(value,query){const found=[];if(!query)return found;for(let i=value.indexOf(query);i>=0;i=value.indexOf(query,i+query.length))found.push(i);return found;}
-export function textMatches9936(root,q){
+export function findOffsets9943(value,query,{caseSensitive=true,wholeWord=false}={}){
+ if(!query)return [];const escaped=String(query).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const re=new RegExp(escaped,caseSensitive?'gu':'giu');const out=[];const word=c=>!!c&&/[\p{L}\p{N}_]/u.test(c);
+ for(const m of String(value).matchAll(re)){const i=m.index;if(wholeWord&&(word(value[i-1])||word(value[i+m[0].length])))continue;out.push(i);}
+ return out;
+}
+export function textMatches9936(root,q,options){
  if(!q)return [];const walker=root.ownerDocument.createTreeWalker(root,4);const hits=[];
- for(let n=walker.nextNode();n;n=walker.nextNode()){if(n.parentElement?.closest('[contenteditable=false],script,style,.k24-board,.k33-block,.k45-block,.k27-academic,.k216-block'))continue;for(const offset of offsets9936(n.data,q))hits.push({node:n,offset});if(hits.length>=10000)break;}return hits.slice(0,10000);
+ for(let n=walker.nextNode();n;n=walker.nextNode()){if(n.parentElement?.closest('[contenteditable=false],script,style,.k24-board,.k33-block,.k45-block,.k27-academic,.k216-block'))continue;for(const offset of findOffsets9943(n.data,q,options))hits.push({node:n,offset});if(hits.length>=10000)break;}return hits.slice(0,10000);
 }
 export function format9936(style){const keys=['color','font-family','font-size','font-weight','font-style','text-decoration','text-align','line-height','letter-spacing'];return Object.fromEntries(keys.map(k=>[k,style.getPropertyValue(k)]).filter(([,v])=>v));}

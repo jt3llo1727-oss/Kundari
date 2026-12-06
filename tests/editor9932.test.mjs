@@ -18,10 +18,11 @@ test('text, handwriting and selection use existing real operations',()=>{
  assert.match(editor,/\.closest\('\[contenteditable=false\]'\)/);
  assert.match(source,/execFormat\('formatBlock',tag\)/);
 });
-test('inspector exposes editor commands and preserves previous shortcuts',()=>{
- for(const action of ['page-config','k315-background','ae-inspect9929','paper-auto9930','doc39-paragraph','k26-favorites'])assert.ok(editor.includes(action),action);
- assert.match(editor,/for\(const b of items\)if\(!used\.has\(b\)\)list\.append\(b\)/);
- assert.match(editor,/data-k281-proxy="font-format"/);
+test('inspector is contextual and document commands remain in their own categories',()=>{
+ for(const action of ['page-config','k315-background','paper-auto9930','doc39-paragraph','k26-favorites'])assert.ok(source.includes(action),action);
+ assert.match(source,/if\(aeLive\(\)\)\{aeInspect\(\);return;\}/);
+ assert.doesNotMatch(editor,/k9932-property/);
+ assert.match(source,/data-k281-proxy="font-format"/);
 });
 test('editor scoping and theme responsive controls',()=>{
  assert.match(css,/data-editorial9932=true/);
@@ -33,16 +34,16 @@ test('release and offline cache share the same version',()=>{
  const release=JSON.parse(readFileSync(new URL('../public/release.json',import.meta.url),'utf8'));
  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
  const sw=readFileSync(new URL('../public/sw.js',import.meta.url),'utf8');
- assert.equal(release.version,'0.99.39');
+ assert.equal(release.version,'0.99.40');
  assert.ok(html.includes('/_kundari/'+release.build+'/app.js'));
  assert.ok(sw.includes('kundari-'+release.build+'-release'));
  assert.match(sw,/!p\.startsWith\('assets\/mascotas\/'\)/);
 });
 
-test('format ribbon retains the wired controls and removes redundant advanced panel',()=>{
+test('lateral panel retains the wired controls and removes redundant advanced panel',()=>{
  assert.match(source,/rich\.append\(g\)/);
  assert.match(source,/mountFormat9939\(w,rich\)/);
- assert.match(source,/on=on&&id!=='start'/);
+ assert.match(source,/quickRibbon\.hidden=true/);
  assert.match(source,/e\.key==='Escape'&&active/);
 });
 test('the icon remains positioned and active background uses a contrasting ink token',()=>{

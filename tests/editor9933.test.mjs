@@ -33,6 +33,6 @@ test('responsive categories use container width and preserve collapsed controls'
  assert.match(css,/@container \(max-width:600px\)/);
  assert.match(css,/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
  assert.match(source,/rich\.append\(g\)/);
- assert.match(source,/slot\.after\(row\)/);
+ assert.match(source,/slot\.after\(el\)/);
  assert.match(source,/observer\.disconnect\(\)/);
 });
