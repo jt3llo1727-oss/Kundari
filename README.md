@@ -426,3 +426,6 @@ Consulta [CAMBIOS-v0.99.37-R3.md](CAMBIOS-v0.99.37-R3.md).
 
 ## Editor 0.99.38
 Consulta [CAMBIOS-v0.99.38.md](CAMBIOS-v0.99.38.md).
+
+## Editor 0.99.39
+Consulta [CAMBIOS-v0.99.39.md](CAMBIOS-v0.99.39.md).

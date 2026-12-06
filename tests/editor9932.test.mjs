@@ -16,7 +16,7 @@ test('text, handwriting and selection use existing real operations',()=>{
  assert.match(editor,/restoreSelection\(\)/);
  assert.match(editor,/range\.selectNodeContents\(target\)/);
  assert.match(editor,/\.closest\('\[contenteditable=false\]'\)/);
- assert.match(editor,/execFormat\('formatBlock',e\.target\.value\)/);
+ assert.match(source,/execFormat\('formatBlock',tag\)/);
 });
 test('inspector exposes editor commands and preserves previous shortcuts',()=>{
  for(const action of ['page-config','k315-background','ae-inspect9929','paper-auto9930','doc39-paragraph','k26-favorites'])assert.ok(editor.includes(action),action);
@@ -33,17 +33,17 @@ test('release and offline cache share the same version',()=>{
  const release=JSON.parse(readFileSync(new URL('../public/release.json',import.meta.url),'utf8'));
  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
  const sw=readFileSync(new URL('../public/sw.js',import.meta.url),'utf8');
- assert.equal(release.version,'0.99.38');
+ assert.equal(release.version,'0.99.39');
  assert.ok(html.includes('/_kundari/'+release.build+'/app.js'));
  assert.ok(sw.includes('kundari-'+release.build+'-release'));
  assert.match(sw,/!p\.startsWith\('assets\/mascotas\/'\)/);
 });
 
-test('advanced ribbon keeps the original wired controls instead of creating copies',()=>{
- assert.match(editor,/advanced\.hidden=true/);
- assert.match(editor,/group\.append\(heading,\.\.\.controls\)/);
- assert.match(editor,/toggle\.setAttribute\('aria-expanded',String\(on\)\)/);
- assert.match(editor,/if\(e\.key==='Escape'\)/);
+test('format ribbon retains the wired controls and removes redundant advanced panel',()=>{
+ assert.match(source,/rich\.append\(g\)/);
+ assert.match(source,/mountFormat9939\(w,rich\)/);
+ assert.match(source,/on=on&&id!=='start'/);
+ assert.match(source,/e\.key==='Escape'&&active/);
 });
 test('the icon remains positioned and active background uses a contrasting ink token',()=>{
  assert.match(css,/span\.kr-ai-mark\{\s*display:inline-grid!important;position:relative!important;width:18px!important/);

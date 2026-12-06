@@ -55,7 +55,7 @@ with sync_playwright() as p:
   page.set_viewport_size({'width':width,'height':height})
   for tab in ['start','insert','design','draw','study','view']:
    button=page.locator(f'.k533-tab[data-id={tab}]')
-   if button.get_attribute('aria-expanded')!='true': button.click()
+   if button.get_attribute('aria-pressed')!='true' or (tab!='start' and button.get_attribute('aria-expanded')!='true'): button.click()
    assert page.locator(f'.k533-tab[data-id={tab}]').get_attribute('aria-pressed')=='true'
    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(width,tab)
    if tab!='start':
@@ -64,15 +64,31 @@ with sync_playwright() as p:
     assert page.locator('.k9938-context-actions button:visible').count()==6,(width,tab)
     assert page.locator('.k9935-category-pane').is_visible() and page.locator('.k9938-context-ribbon').is_visible() and not page.locator('.k281-ribbon').is_visible()
     assert panel.evaluate('e=>e.scrollWidth<=e.clientWidth+1'),(width,tab)
-    if tab=='design': page.wait_for_timeout(180);page.screenshot(path=str(output/f'Kundari-09938-{width}-design.png'))
+    if tab=='design': page.wait_for_timeout(180);page.screenshot(path=str(output/f'Kundari-09939-{width}-design.png'))
    assert page.locator('.k533-tabs').evaluate("e=>e.scrollWidth<=e.clientWidth+1"),(width,tab)
    if width==1440 and tab=='start':
-    assert page.locator('.k281-ribbon').evaluate("e=>{const last=e.querySelector('.k9933-more').getBoundingClientRect(),r=e.getBoundingClientRect();return r.right-last.right<20}"),'desktop ribbon must reach right edge'
+    assert page.locator('.k281-ribbon').evaluate("e=>{const last=e.lastElementChild.getBoundingClientRect(),r=e.getBoundingClientRect();return r.right-last.right<20}"),'desktop ribbon must reach right edge'
    if width==390 and tab=='start':
     assert page.locator('.k281-ribbon').evaluate("e=>e.scrollWidth<=e.clientWidth+1"),'mobile ribbon overflow'
   page.locator('.k533-tab[data-id=start]').click()
-  page.screenshot(path=str(output/f'Kundari-09938-{width}.png'))
+  page.screenshot(path=str(output/f'Kundari-09939-{width}.png'))
  page.set_viewport_size({'width':1440,'height':900})
+ page.locator('#editor').click()
+ page.locator('.k9939-style-picker').click()
+ assert page.locator('.k9939-popup').is_visible()
+ page.locator('.k9939-preview-h2').click()
+ assert page.locator('#editor h2').count()>=1
+ page.locator('.k9939-size-picker').click()
+ page.locator('.k9939-size-grid button').filter(has_text=re.compile('^18$')).click()
+ assert page.locator('#k568-font-size').get_attribute('type')=='text'
+ assert page.locator('#k568-font-size').input_value()=='18'
+ page.locator('.k9939-font-picker').click()
+ assert page.locator('.k9939-popup input[type=search]').is_visible()
+ page.keyboard.press('Escape')
+ assert not page.locator('.k9939-popup').is_visible()
+ page.locator('.k9939-spacing-picker').click()
+ page.locator('.k9939-popup button').filter(has_text=re.compile('^1,5$')).click()
+ assert page.locator('#editor h2').first.evaluate('e=>e.style.lineHeight')=='1.5'
  page.locator('.k9937-favorite-open').click()
  assert page.locator('.k9937-favorite-menu').is_visible()
  assert page.locator('.k9937-favorite-menu button').count()>=2
@@ -93,7 +109,7 @@ with sync_playwright() as p:
  page.locator('.k9935-category-pane [data-action=k9936-studio]').first.click()
  assert page.locator('.k9936-preview').is_visible()
  page.locator('.k9936-design-form input[name=title]').fill('Conceptos generales')
- page.screenshot(path=str(output/'Kundari-09938-estudio.png'))
+ page.screenshot(path=str(output/'Kundari-09939-estudio.png'))
  page.locator('.k9936-design-form button[type=submit]').click()
  assert 'Conceptos generales' in page.locator('#editor').inner_text()
  page.evaluate("()=>{const ed=document.querySelector('#editor');ed.innerHTML='<table><tbody><tr><td>Uno</td><td>Dos</td></tr><tr><td>Tres</td><td>Cuatro</td></tr></tbody></table>';__commit26();}")
@@ -102,7 +118,7 @@ with sync_playwright() as p:
  page.evaluate("__act('table-tools','',{})")
  assert page.locator('.k9937-table-sample').is_visible()
  page.locator('#cell-color').fill('#e8bace')
- page.screenshot(path=str(output/'Kundari-09938-tabla.png'))
+ page.screenshot(path=str(output/'Kundari-09939-tabla.png'))
  page.locator('[data-action=table-colors]').click()
  assert page.locator('#editor td').first.evaluate("e=>e.style.backgroundColor")=='rgb(232, 186, 206)'
  page.locator('.k533-tab[data-id=draw]').click()
@@ -117,20 +133,20 @@ with sync_playwright() as p:
  assert page.locator('.k9937-canvas-thumb svg').count()==1
  page.locator('[data-kd=page-add]').click()
  assert page.locator('.k9937-canvas-thumb svg').count()==2
- page.screenshot(path=str(output/'Kundari-09938-lienzo.png'))
+ page.screenshot(path=str(output/'Kundari-09939-lienzo.png'))
  page.evaluate("document.querySelector('#modal').close()")
  page.evaluate("()=>{const p=__state().profile;p.theme='ocean';p.sidebarMode='icons';__setAppearance23('light');__render();}")
  page.wait_for_selector('.k281-ribbon')
  page.locator('.k533-tab[data-id=design]').click()
  if not page.locator('.k9935-category-pane').is_visible():page.locator('.k533-tab[data-id=design]').click()
  page.wait_for_timeout(250)
- assert page.locator('.k533-tab[data-id=design]').evaluate("e=>getComputedStyle(e).borderBottomColor===getComputedStyle(document.querySelector('.k9930-share')).backgroundColor")
+ assert page.locator('.k533-tab[data-id=design]').evaluate("e=>getComputedStyle(e).backgroundColor===getComputedStyle(document.querySelector('.k9930-share')).backgroundColor")
  assert page.locator('.k9935-category-pane [data-action=k9936-studio]').first.get_attribute('aria-label')=='Galería de títulos y recuadros'
  assert page.locator('.k9935-category-pane [data-action=k9936-studio]').first.inner_text()=='Galería'
- page.screenshot(path=str(output/'Kundari-09938-oceano.png'))
+ page.screenshot(path=str(output/'Kundari-09939-oceano.png'))
  page.evaluate("__setAppearance23('dark')")
  page.wait_for_timeout(250)
- page.screenshot(path=str(output/'Kundari-09938-oscuro.png'))
+ page.screenshot(path=str(output/'Kundari-09939-oscuro.png'))
  assert not errors,errors
  b.close()
  print('PASS: fixed formatting, category panel, real editor actions, desktop/tablet/mobile overflow')

@@ -5,7 +5,7 @@ const app=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
 const css=readFileSync(new URL('../public/styles.css',import.meta.url),'utf8');
 test('fixed ribbon remains available even when the category panel closes',()=>{
  assert.match(css,/data-side9935=true[^\n]*data-hybrid-open[^\n]*\.k281-ribbon\s*\{\s*display:flex!important/);
- assert.match(app,/pane\.hidden=!on\|\|w\.dataset\.side9935!=='true'/);
+ assert.match(app,/pane\.hidden=!on\|\|id==='start'\|\|w\.dataset\.side9935!=='true'/);
 });
 test('category panel moves original commands without cloning',()=>{
  assert.match(app,/for\(const el of slots\.keys\(\)\)if\(el\.parentElement!==body\)body\.append\(el\)/);
