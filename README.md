@@ -441,3 +441,7 @@ Consulta [CAMBIOS-v0.99.40-R2.md](CAMBIOS-v0.99.40-R2.md).
 
 ## Editor 0.99.40 R3
 Consulta [CAMBIOS-v0.99.40-R3.md](CAMBIOS-v0.99.40-R3.md).
+
+
+## Editor 0.99.40 R4
+Consulta [CAMBIOS-v0.99.40-R4.md](CAMBIOS-v0.99.40-R4.md).

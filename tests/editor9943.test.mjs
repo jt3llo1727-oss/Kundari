@@ -36,8 +36,22 @@ test('reordering and closing tabs preserve notes and explicitly reopen them',()=
  const close=app.slice(app.indexOf("case 'close-tab':"),app.indexOf("case 'close-tab':")+800);assert.doesNotMatch(close,/trashNote|purgeNote|state\.notes=|state\.notes\.splice/);
 });
 test('normal color defaults are independent, editable and reset without rewriting old notes',()=>{
- assert.match(app,/const defaults=\['#000000','#ffffff','#808080','#ff0000','#ff8000','#ffff00','#008000','#00ffff','#0000ff','#800080','#ff00ff','#804000'\]/);
+ assert.match(app,/const defaults=\['#171717','#ffffff','#858585','#d8413b','#e98a39','#e7c846','#529b59','#48a8ba','#315fc4','#8052ba','#3f9fe0','#8a5a35'\]/);
  assert.match(app,/state\.profile\.colors9943=\{\.\.\.state\.profile\.colors9943,\[kind\]:list\};persist\(\)/);
- assert.match(app,/saveColors\(defaults\.slice\(\)\);draw\(\)/);
+ assert.match(app,/saveColors\(defaults\.slice\(\)\);picked=0;draw\(\)/);
 });
-test('build, offline cache and entrypoint agree',()=>{const r=JSON.parse(read('public/release.json'));assert.equal(r.build,'0.99.40-r3');assert.ok(read('public/sw.js').includes(r.build));assert.ok(read('public/index.html').includes('/_kundari/'+r.build+'/app.js'));});
+test('build, offline cache and entrypoint agree',()=>{const r=JSON.parse(read('public/release.json'));assert.equal(r.build,'0.99.40-r4');assert.ok(read('public/sw.js').includes(r.build));assert.ok(read('public/index.html').includes('/_kundari/'+r.build+'/app.js'));});
+
+test('sidebar uses one color grid and keeps searches in place',()=>{
+ assert.match(app,/for\(const \[id,label\] of \[\['ink','Texto'\],\['highlight','Resaltador'\]\]/);
+ assert.match(app,/find9936\(find\)/);
+ assert.match(app,/const embedded=inline instanceof HTMLElement/);
+ assert.match(css,/\.k9943-swatch\[title="#ffffff"\]\{border:1px solid #292929/);
+});
+test('academic styles have a persistent icon class and a horizontal semantic line',()=>{
+ const code=app.slice(app.indexOf('const editorStyles9943='),app.indexOf('function mountFormat9939'));
+ const a=JSON.parse(vm.runInNewContext(code+'\nJSON.stringify(editorStyles9943)'));
+ for(const s of a.filter(x=>x.group==='academic')){assert.ok(s.icon);assert.equal(s.props['border-bottom-style'],'solid');assert.equal(s.props.color,s.props['border-bottom-color']);}
+ assert.match(app,/block\.classList\.add\('k9944-acad-'/);
+ assert.match(app,/safeClassNames\.add\(c\)/);
+});

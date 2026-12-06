@@ -38,7 +38,7 @@ with sync_playwright() as p:
   assert side.locator('.k9943-section').count()==5
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
   assert side.evaluate('el=>el.scrollWidth<=el.clientWidth+1'),width
-  assert side.locator('.k9943-swatches button').count()==24
+  assert side.locator('.k9943-swatches button').count()==12
   page.screenshot(path=str(output/f'inicio-{width}.png'))
   page.locator('.k533-tab[data-id=insert]').click()
   assert side.locator('[data-category9933=insert]').is_visible()
@@ -55,23 +55,23 @@ with sync_playwright() as p:
  assert page.locator('#editor').evaluate("e=>[...e.querySelectorAll('span')].some(n=>n.style.fontSize==='25pt'&&n.textContent==='Texto de prueba')")
  page.get_by_role('button',name='Reducir tamaño de letra',exact=True).click()
  assert field.input_value()=='24'
- page.locator('.k9943-swatches').first.get_by_role('button',name='Aplicar #ff0000',exact=True).click()
- assert page.locator('#editor').evaluate("e=>[...e.querySelectorAll('span,font')].some(n=>n.style.color==='rgb(255, 0, 0)'||n.getAttribute('color')==='#ff0000')")
+ page.locator('.k9943-swatches').first.get_by_role('button',name='Aplicar #d8413b',exact=True).click()
+ assert page.locator('#editor').evaluate("e=>[...e.querySelectorAll('span,font')].some(n=>n.style.color==='rgb(216, 65, 59)'||n.getAttribute('color')==='#d8413b')")
  page.locator('.k9943-section').filter(has_text='Estilos de escritura').locator('summary').first.click()
  page.locator('.k9943-style-group').filter(has_text='Decorativos').locator('summary').click()
- page.get_by_role('button',name='Línea inferior',exact=True).click()
+ page.get_by_role('button',name='Aplicar Línea inferior',exact=True).click()
  assert page.locator('#editor h2').count()>0
  assert page.locator('#editor h2').first.evaluate("e=>e.style.borderBottomStyle==='solid'")
  page.locator('.k9943-section').filter(has_text='Revisión').locator('summary').first.click()
- page.get_by_role('button',name='Buscar y reemplazar',exact=True).click()
- assert page.locator('.k9940-panel').is_visible()
- assert not page.locator('.k9943-sidebar').is_visible()
- page.locator('.k9940-panel [name=query]').fill('prueba')
- assert '1 de 1' in page.locator('.k9940-panel [role=status]').inner_text()
- page.locator('.k9940-panel [name=replacement]').fill('texto')
- page.locator('.k9940-panel [data-find=one]').click()
+ page.locator('.k9944-review-group').filter(has_text='Buscar y reemplazar').locator('summary').click()
+ assert page.locator('.k9944-review-group[open] .k9936-find').is_visible()
+ assert page.locator('.k9943-sidebar').is_visible()
+ page.locator('.k9944-review-group [name=query]').fill('prueba')
+ assert '1 de 1' in page.locator('.k9944-review-group [role=status]').inner_text()
+ page.locator('.k9944-review-group [name=replacement]').fill('texto')
+ page.locator('.k9944-review-group [data-find=one]').click()
  assert 'texto' in page.locator('#editor').inner_text()
- page.locator('.k9940-panel header button').click()
+ page.locator('.k9944-review-group[open] summary').click()
  assert page.locator('.k9943-sidebar').is_visible()
  page.evaluate('__newNote()')
  assert page.locator('.k9943-doc-tab').count()>=2

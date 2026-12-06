@@ -6,8 +6,8 @@ const app=read('public/app.js'),css=read('public/styles.css');
 const home=app.slice(app.indexOf(' // Inicio: keep original command nodes'),app.indexOf('\nfunction mountEditorial9932'));
 test('Inicio consists of five independent named sections and existing controls',()=>{
  for(const name of ['Texto','Color','Organización','Estilos de escritura','Revisión'])assert.ok(home.includes("section9943('"+name+"'"));
- assert.match(home,/styleSearch\.oninput=renderStyles/);assert.match(home,/original\.hidden=true/);
- assert.match(home,/ctl\.querySelector\('\.k9941-color-picker'\)\?\.remove\(\)/);
+ assert.match(home,/styleSearch\.oninput=renderStyles/);assert.match(home,/ctl\.hidden=true/);
+ assert.match(home,/colorSection\.append\(ctl\)/);
 });
 test('sidebar and document use distinct responsive grid regions',()=>{
  assert.match(css,/grid-template-rows:auto auto minmax\(0,1fr\)/);
