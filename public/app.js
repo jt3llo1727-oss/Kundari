@@ -556,7 +556,7 @@ function mountEditorial9932(){
      const targets=[
        ['Tipografía','[data-action=font-library]'],
        ['Texto','[data-k281-cmd=subscript],[data-k281-cmd=superscript],[data-k281-cmd=removeFormat]'],
-       ['Párrafo','[data-k281-cmd=justifyFull],[data-k281-cmd=outdent],[data-k281-cmd=indent],[data-k281-action=doc39-paragraph]'],
+       ['Párrafo','[data-k281-cmd=outdent],[data-k281-cmd=indent],[data-k281-action=doc39-paragraph]'],
        ['Historial','[data-k281-action=format][data-k281-value=undo],[data-k281-action=format][data-k281-value=redo]']
      ];
      for(const [title,selector] of targets){
@@ -583,7 +583,7 @@ function mountEditorial9932(){
        holder.append(title);holder.hidden=true;advanced.append(holder);
        return {g,slot,holder};
      });
-     const resize=()=>{const width=compact.getBoundingClientRect().width;if(!width)return;const narrow=width<700;for(const {g,slot,holder} of reflow){if(narrow){if(g.parentNode!==holder)holder.append(g);holder.hidden=false;}else{if(g.parentNode===holder)slot.after(g);holder.hidden=true;}}};
+     const resize=()=>{const width=compact.getBoundingClientRect().width;if(!width)return;const narrow=false;for(const {g,slot,holder} of reflow){if(narrow){if(g.parentNode!==holder)holder.append(g);holder.hidden=false;}else{if(g.parentNode===holder)slot.after(g);holder.hidden=true;}}};
      if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(resize);observer.observe(compact);workspaceSignal9929.signal.addEventListener('abort',()=>observer.disconnect(),{once:true});}
      requestAnimationFrame(resize);
    }
@@ -730,6 +730,18 @@ function mountHybrid9934(){
    layout.innerHTML='<span>Ubicación de herramientas</span>'+[['top','Arriba'],['left','Izquierda'],['side','Derecha'],['bottom','Abajo']].map(([id,label])=>btn(label,'tools-'+id,'ghost','aria-pressed="'+(editorPrefs().layout===id)+'"')).join('');
    view.append(layout);
  }
+ // Keep actual commands in the workspace; move categories into an independent rail.
+ const rail=document.createElement('aside');rail.className='k9935-rail';rail.setAttribute('aria-label','Herramientas especializadas');
+ const head=document.createElement('header');const title=document.createElement('strong');const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Cerrar herramientas');close.onclick=()=>setOpen(false);head.append(title,close);rail.append(head);
+ const advanced=compact.querySelector('.k9933-advanced');const categories=[...compact.querySelectorAll('.k9933-category')];
+ const names={start:'Inicio',insert:'Insertar',design:'Diseño',draw:'Dibujar',study:'Estudiar',view:'Vista'};
+ for(const category of categories){const details=document.createElement('details');details.open=true;const summary=document.createElement('summary');summary.textContent=category.getAttribute('aria-label');details.append(summary);const row=category.querySelector('.k9933-category-row');if(row)details.append(row);category.prepend(details);rail.append(category);}
+ if(advanced)rail.append(advanced);
+ w.append(rail);w.dataset.editor9935='true';
+ const update=()=>{const id=w.dataset.k533Tab||'start';title.textContent=names[id];rail.hidden=w.dataset.hybridOpen!=='true';for(const c of categories)c.hidden=c.dataset.category9933!==id;if(advanced)advanced.hidden=id!=='start'||rail.hidden;};
+ const watch=new MutationObserver(update);watch.observe(w,{attributes:true,attributeFilter:['data-k533-tab','data-hybrid-open']});workspaceSignal9929.signal.addEventListener('abort',()=>watch.disconnect(),{once:true});
+ compact.querySelector('.k9933-more')?.addEventListener('click',()=>{setTab533('start');setOpen(true);update();});
+ rail.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault();});update();
  // Refresh offsets after category changes; side panels remain independent.
  const syncPanels=()=>{for(const p of w.querySelectorAll('.k9929-panel:not([hidden])'))p.style.setProperty('--k9930-panel-top',(w.querySelector('.writing-document')?.offsetTop||42)+'px');};
  if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(syncPanels);observer.observe(compact);workspaceSignal9929.signal.addEventListener('abort',()=>observer.disconnect(),{once:true});}

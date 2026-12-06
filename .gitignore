@@ -13,3 +13,6 @@ __pycache__/
 *.snapshot.json
 sessions573.json
 /Kundari-v*.zip
+
+# Paquetes de actualizaciones
+*.zip
