@@ -25,7 +25,7 @@ export function createRender575(config,{root=fileURLToPath(new URL('./public',im
  const json=(status,data,headers={})=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(data));};
  try{
   // Render terminates TLS and redirects HTTP. Public health is deliberately non-sensitive.
-  if(req.method==='GET'&&req.url==='/healthz')return json(200,{status:'process-ready',release:'0.99.35'});
+  if(req.method==='GET'&&req.url==='/healthz')return json(200,{status:'process-ready',release:'0.99.34'});
   if(req.headers.host!==config.hostname||req.headers['x-forwarded-proto']!=='https'||typeof req.url!=='string'||!req.url.startsWith('/')||req.url.startsWith('//'))return json(403,{error:'Acceso HTTPS requerido.'});
   const path=new URL(req.url,config.origin).pathname;const socialCallback=config.mode==='account-pilot'&&/^\/api\/account\/social\/(google\/callback|apple\/callback)$/.test(path)&&req.method===(path.includes('/apple/')?'POST':'GET');
   const auth=typeof req.headers.authorization==='string'&&req.headers.authorization.startsWith('Basic ')?req.headers.authorization.slice(6):'';const credential=auth.length<=512?Buffer.from(auth,'base64').toString('utf8'):'';
@@ -42,4 +42,4 @@ export function createRender575(config,{root=fileURLToPath(new URL('./public',im
  }catch{if(!res.headersSent)json(503,{error:'Servicio no disponible.'});else res.destroy();}
  });
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{const config=renderConfig575();const s=createRender575(config);s.listen(config.port,'0.0.0.0',()=>console.log('Kundari 0.99.35 · piloto privado · '+config.mode));process.once('SIGTERM',()=>s.close(()=>process.exit(0)));}catch(e){console.error('No se inició el piloto:',e.message);process.exitCode=1;}}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{const config=renderConfig575();const s=createRender575(config);s.listen(config.port,'0.0.0.0',()=>console.log('Kundari 0.99.34 · piloto privado · '+config.mode));process.once('SIGTERM',()=>s.close(()=>process.exit(0)));}catch(e){console.error('No se inició el piloto:',e.message);process.exitCode=1;}}
