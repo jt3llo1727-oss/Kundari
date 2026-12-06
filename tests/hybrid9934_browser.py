@@ -26,11 +26,11 @@ with sync_playwright() as p:
  # Actual app modules, disposable local fixture; no production account.
  page.evaluate("__state().profile.editorToolLayout='top';__render()")
  page.wait_for_selector('[data-hybrid9934=true]')
- assert not page.locator('.k281-ribbon').is_visible()
+ assert page.locator('.k281-ribbon').is_visible()
  page.locator('.k533-tab[data-id=start]').click()
  assert page.locator('.k281-ribbon').is_visible()
  page.locator('.k533-tab[data-id=start]').click()
- assert not page.locator('.k281-ribbon').is_visible()
+ assert page.locator('.k281-ribbon').is_visible()
  page.locator('.k533-tab[data-id=start]').click()
  page.evaluate("""()=>{const ed=document.querySelector('#editor');ed.innerHTML='<p>Texto de prueba</p>';__commit26();}""")
  page.locator('#editor p').first.click()
@@ -62,10 +62,12 @@ with sync_playwright() as p:
     panel=page.locator(f'[data-category9933={tab}]')
     assert panel.is_visible(),(width,tab)
     assert panel.locator('.k9933-category-row').first.locator('button:visible').count()==6,(width,tab)
+    assert page.locator('.k9935-category-pane').is_visible() and page.locator('.k281-ribbon').is_visible()
     assert panel.evaluate('e=>e.scrollWidth<=e.clientWidth+1'),(width,tab)
+    if tab=='design': page.screenshot(path=str(output/f'Kundari-09935-{width}-design.png'))
    assert page.locator('.k533-tabs').evaluate('e=>e.scrollWidth<=e.clientWidth+1'),(width,tab)
   page.locator('.k533-tab[data-id=start]').click()
-  page.screenshot(path=str(output/f'Kundari-09934-{width}.png'))
+  page.screenshot(path=str(output/f'Kundari-09935-{width}.png'))
  page.locator('.k533-tab[data-id=draw]').click()
  page.locator('[data-action=k9933-draw][data-id=marker]').click()
  assert page.locator('#ki-root [data-tool=marker]').get_attribute('aria-pressed')=='true'
@@ -75,4 +77,4 @@ with sync_playwright() as p:
  assert page.locator('[data-sc=tab][data-key=cards]').get_attribute('aria-pressed')=='true'
  assert not errors,errors
  b.close()
- print('PASS: real editor controls, grouped inspector, desktop/tablet/mobile overflow')
+ print('PASS: fixed formatting, category panel, real editor actions, desktop/tablet/mobile overflow')

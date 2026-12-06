@@ -34,4 +34,4 @@ export function allFonts(imported=[]){return [...catalog,...(Array.isArray(impor
 export function searchFonts(fonts,{query='',category='Todas',favorites=[],onlyFavorites=false}={}){const q=normalizeFontSearch(query);return fonts.filter(f=>(category==='Todas'||f.category===category)&&(!onlyFavorites||favorites.includes(f.id))&&normalizeFontSearch([f.name,f.language,f.meaning,f.family,f.original,f.category].join(' ')).includes(q));}
 export function toggleFavorite(list,id){return list.includes(id)?list.filter(x=>x!==id):[...list,id];}
 export function fontStack(f){return `${f.family}, ${f.fallback}`;}
-export function isFontFile(bytes){const b=new Uint8Array(bytes);return b.length>=12&&((b[0]===0&&b[1]===1&&b[2]===0&&b[3]===0)||String.fromCharCode(...b.slice(0,4))==='OTTO'||String.fromCharCode(...b.slice(0,4))==='true');}
+export function isFontFile(bytes){const b=new Uint8Array(bytes);return b.length>=12&&((b[0]===0&&b[1]===1&&b[2]===0&&b[3]===0)||String.fromCharCode(...b.slice(0,4))==='OTTO'||['true','wOFF','wOF2'].includes(String.fromCharCode(...b.slice(0,4))));}

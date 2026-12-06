@@ -414,3 +414,6 @@ Consulta [CAMBIOS-v0.99.33.md](CAMBIOS-v0.99.33.md).
 
 ## Editor híbrido 0.99.34
 Consulta [CAMBIOS-v0.99.34.md](CAMBIOS-v0.99.34.md).
+
+## Editor 0.99.36
+Consulta [CAMBIOS-v0.99.36.md](CAMBIOS-v0.99.36.md) y [CAMBIOS-v0.99.35.md](CAMBIOS-v0.99.35.md).
