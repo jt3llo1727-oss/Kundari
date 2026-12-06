@@ -420,3 +420,6 @@ Consulta [CAMBIOS-v0.99.36.md](CAMBIOS-v0.99.36.md) y [CAMBIOS-v0.99.35.md](CAMB
 
 ## Editor 0.99.37
 Consulta [CAMBIOS-v0.99.37.md](CAMBIOS-v0.99.37.md).
+
+## Revisión 0.99.37 R3
+Consulta [CAMBIOS-v0.99.37-R3.md](CAMBIOS-v0.99.37-R3.md).

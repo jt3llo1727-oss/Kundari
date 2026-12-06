@@ -82,6 +82,11 @@ with sync_playwright() as p:
  if not page.locator('.k9935-category-pane').is_visible():page.locator('.k533-tab[data-id=design]').click()
  page.locator('.k9936-filter').fill('zzzz')
  assert 'No hay coincidencias' in page.locator('.k9937-tool-count').inner_text()
+ assert page.locator('.k9935-category-pane .k9933-category-row:visible').count()==0
+ assert page.locator('.k9935-category-pane details:visible').count()==0
+ page.locator('.k9936-filter').fill('')
+ assert page.locator('.k9935-category-pane .k9933-category-row:visible').count()>0
+ assert page.locator('.k533-tab > svg').count()==6
  page.locator('.k9936-filter').fill('galería de títulos')
  assert page.locator('.k9937-tool-count').inner_text().startswith('1 ')
  page.locator('.k9935-category-pane [data-action=k9936-studio]').first.click()
