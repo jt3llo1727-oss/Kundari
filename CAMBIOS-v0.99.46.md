@@ -1,0 +1,11 @@
+# Kundari 0.99.46 R1 — refinamiento acumulativo
+Base: 0.99.45 (incluye compatibilidad con las correcciones R2 documentadas).
+- Encabezado: ruta, categorías distribuidas a ancho completo con selección suave y buscador, pestañas de documentos con espacio, cierre, nuevo apunte e historial. Conserva el inspector lateral y las acciones existentes. El encabezado evita selectores del antiguo ribbon.
+- Organización: alineación, listas, sangría e interlineado separados; valor de interlineado asociado al texto/título actual. Se conservan estilos, documentos y temas.
+- Adaptación CSS para pantallas reducidas, pestañas con desplazamiento horizontal. Se incluye prueba de navegador para los tamaños 1440, 1024, 834, 390 y 320 px. La prueba visual está pendiente: el navegador de este entorno no alcanzó el servidor local.
+- Mi mascota deja de aparecer en navegación principal, dock y Explora Kundari; disponible desde Ajustes > Mi perfil. No borra la mascota ni las preferencias.
+- Mi perfil muestra cuota real de IA del servidor, próxima renovación diaria UTC y, cuando existen, respuestas completadas por perfil e historial de intentos de hasta 30 días. La cuota actual es un piloto de 5 intentos por cuenta y 20 globales al día, no una membresía comercial. Los intentos fallidos pueden reservar capacidad para protección de costes, no dinero. No hay estadísticas de audio ni cuotas comerciales separadas todavía.
+- Precios Premium intactos; Pro permanece propuesto (sin compras). Distintivos Premium/Pro en comparación y membresía confirmada, no en recursos gratuitos. El acceso de IA de nube sigue siendo comprobado por el servidor; no se activa un plan ni una prueba por registrar una cuenta. No implica que todo el catálogo propuesto esté bloqueado comercialmente.
+- El servidor conserva los permisos y sincronización existentes, los datos no se modifican por instalar. El identificador y caché de compilación se renuevan; la navegación online prioriza archivos actuales, el acceso offline conserva copias antiguas.
+- Nueva comprobación de enlace ESM, además de sintaxis y pruebas del servidor, para detectar imports/exports incompatibles.
+- El ZIP contiene únicamente código/documentación, no apuntes, bases privadas ni claves.

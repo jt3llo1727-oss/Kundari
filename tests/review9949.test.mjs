@@ -23,10 +23,10 @@ test('accepting suggestion verifies current text before modifying a single text 
  node.isConnected=false;assert.equal(applyReview9949(node,reviewText9949('El el')[0]),false);
 });
 test('live editor navigation escapes legacy class styles and preserves one click handler',()=>{
- assert.match(app,/tabs.className='k9949-nav'/);assert.match(app,/b.className='k9949-nav-tab'/);
+ assert.match(app,/tabs.className='k9949-nav k9950-category-row'/);assert.match(app,/b.className='k9949-nav-tab k9950-category'/);
  assert.match(app,/b.removeAttribute\('data-action'\)/);assert.match(app,/closest\('\[data-editor-tab9949\]'\)/);
- assert.match(css,/k9949-nav>button.k9949-nav-tab\[aria-expanded=true\]::after/);
- assert.match(css,/grid-template-columns:repeat\(6,minmax\(0,1fr\)\) 38px/);
+ assert.match(css,/k9950-category-row>\.k9950-category\[aria-expanded=true\]/);
+ assert.match(css,/grid-template-columns:repeat\(6,minmax\(0,1fr\)\) 40px!important/);
 });
 test('new review and templates keep protected content out of modification and preview active content',()=>{
  assert.match(app,/closest\('\[contenteditable=false\],pre,code,script,style'\)/);

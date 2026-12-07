@@ -465,3 +465,11 @@ Consulta [CAMBIOS-v0.99.44.md](CAMBIOS-v0.99.44.md).
 
 ## Editor 0.99.45
 Consulta [CAMBIOS-v0.99.45.md](CAMBIOS-v0.99.45.md).
+
+
+## Editor 0.99.46
+Consulta [CAMBIOS-v0.99.46.md](CAMBIOS-v0.99.46.md).
+
+
+## Editor 0.99.47
+Consulta [CAMBIOS-v0.99.47.md](CAMBIOS-v0.99.47.md).
