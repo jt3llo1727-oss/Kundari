@@ -16,8 +16,8 @@ test('editor categories reuse existing buttons and preserve unused actions',()=>
 });
 test('study and drawing shortcuts route to the real existing modules',()=>{
  assert.match(source,/case 'k9933-draw':drawDialog\(id\)/);
- assert.match(source,/\[data-ink=tool\]\[data-tool=/);
- assert.match(source,/case 'k9933-study':studyEntry9933=\['cards','exam'\]/);
+ assert.match(source,/initialSettings:settings\|\|inkSettings9947\(/);
+ assert.match(source,/case 'k9933-study':studyEntry9933=\['cards','exam','bank','errors','stats','research'\]/);
  assert.match(study,/initialTab='overview'/);
  assert.match(source,/markup33\(example33\('map'\)\)/);
  assert.match(source,/resume490:\{mode:'oral'\}/);

@@ -4,11 +4,11 @@ import {cleanBlock,blockHtml,blockSummary,blockExample,renderBlock} from '../pub
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const rd=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),app=rd('public/app.js'),css=rd('public/styles.css');
-test('compact toolbar keeps the original modes in only one dock, outside the category panel',()=>{
- assert.match(app,/dock.className='k9946-mode-dock'/);
- assert.match(app,/dock.append\(modes\);w.querySelector\('\.k9943-documents'\)\?\.append\(dock\)/);
- assert.doesNotMatch(app,/content.append\(d\);\}bar.remove/);
- assert.match(css,/width:min\(100%,880px\)!important/);
+test('compact toolbar keeps only one set of modes, in drawing',()=>{
+ assert.match(app,/drawGallery9947\(categories.find/);
+ assert.match(app,/group\('Modo de interacción',\[modes\]/);
+ assert.doesNotMatch(app,/dock.append\(modes\);w.querySelector/);
+ assert.match(css,/width:min\(100%,650px\)!important/);
 });
 test('design gallery uses existing paper and backdrop models and saves without replacing content',()=>{
  assert.match(app,/Object.entries\(papers\).map/);

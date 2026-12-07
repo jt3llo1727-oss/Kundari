@@ -34,6 +34,6 @@ export function findOffsets9943(value,query,{caseSensitive=true,wholeWord=false}
 }
 export function textMatches9936(root,q,options){
  if(!q)return [];const walker=root.ownerDocument.createTreeWalker(root,4);const hits=[];
- for(let n=walker.nextNode();n;n=walker.nextNode()){if(n.parentElement?.closest('[contenteditable=false],script,style,.k24-board,.k33-block,.k45-block,.k27-academic,.k216-block'))continue;for(const offset of findOffsets9943(n.data,q,options))hits.push({node:n,offset});if(hits.length>=10000)break;}return hits.slice(0,10000);
+ for(let n=walker.nextNode();n;n=walker.nextNode()){const blocked=n.parentElement?.closest('[contenteditable=false],script,style,.k24-board,.k33-block,.k45-block,.k27-academic,.k216-block');if(blocked&&!(options?.includeReadOnlyRoot&&blocked===root))continue;for(const offset of findOffsets9943(n.data,q,options))hits.push({node:n,offset});if(hits.length>=10000)break;}return hits.slice(0,10000);
 }
 export function format9936(style){const keys=['color','font-family','font-size','font-weight','font-style','text-decoration','text-align','line-height','letter-spacing'];return Object.fromEntries(keys.map(k=>[k,style.getPropertyValue(k)]).filter(([,v])=>v));}
