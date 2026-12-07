@@ -453,3 +453,15 @@ Consulta [CAMBIOS-v0.99.41.md](CAMBIOS-v0.99.41.md).
 
 ## Editor 0.99.42
 Consulta [CAMBIOS-v0.99.42.md](CAMBIOS-v0.99.42.md).
+
+
+## Editor 0.99.43
+Consulta [CAMBIOS-v0.99.43.md](CAMBIOS-v0.99.43.md).
+
+
+## Editor 0.99.44
+Consulta [CAMBIOS-v0.99.44.md](CAMBIOS-v0.99.44.md).
+
+
+## Editor 0.99.45
+Consulta [CAMBIOS-v0.99.45.md](CAMBIOS-v0.99.45.md).

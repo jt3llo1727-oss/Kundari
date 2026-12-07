@@ -40,11 +40,11 @@ test('normal color defaults are independent, editable and reset without rewritin
  assert.match(app,/state\.profile\.colors9943=\{\.\.\.state\.profile\.colors9943,\[kind\]:list\};persist\(\)/);
  assert.match(app,/saveColors\(defaults\.slice\(\)\);picked=0;draw\(\)/);
 });
-test('build, offline cache and entrypoint agree',()=>{const r=JSON.parse(read('public/release.json'));assert.equal(r.build,'0.99.42-r1');assert.ok(read('public/sw.js').includes(r.build));assert.ok(read('public/index.html').includes('/_kundari/'+r.build+'/app.js'));});
+test('build, offline cache and entrypoint agree',()=>{const r=JSON.parse(read('public/release.json'));assert.equal(r.build,'0.99.45-r1');assert.ok(read('public/sw.js').includes(r.build));assert.ok(read('public/index.html').includes('/_kundari/'+r.build+'/app.js'));});
 
 test('sidebar uses one color grid and keeps searches in place',()=>{
  assert.match(app,/for\(const \[id,label\] of \[\['ink','Texto'\],\['highlight','Resaltador'\]\]/);
- assert.match(app,/find9936\(find\)/);
+ assert.match(app,/pop\.querySelector\('\[data-replace\]'\)\.onclick/);
  assert.match(app,/const embedded=inline instanceof HTMLElement/);
  assert.match(css,/\.k9943-swatch\[title="#ffffff"\]\{border:1px solid #292929/);
 });
