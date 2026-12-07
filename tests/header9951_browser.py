@@ -49,6 +49,9 @@ with sync_playwright() as p:
  page.locator('#k287-pet [data-id=wardrobe]').click()
  assert page.locator('#k372-world').is_visible()
  page.evaluate("__go('billing')")
+ page.locator('button.k21-explore[data-k21-member="plans"]').click()
+ page.locator('.k9918-price-summary[data-tier9951=premium]').wait_for(state='visible')
+ page.screenshot(path=str(output/'Kundari-09947-membresias.png'))
  assert page.locator('.k9918-price-summary[data-tier9951=premium]').is_visible()
  assert page.locator('.k9918-pro-comparison[data-tier9951=pro]').is_visible()
  assert not errors,errors

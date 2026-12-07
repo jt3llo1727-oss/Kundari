@@ -4,11 +4,10 @@ import {readFileSync,existsSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {createCloudAI650} from '../cloud-ai650.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-test('0.99.47 module graph links, not just syntax; every static import exists and every named export resolves',()=>{
+test('0.99.48 module graph links, not just syntax; every static import exists and every named export resolves',()=>{
  const code=`import vm from 'node:vm';import {readFileSync} from 'node:fs';import {resolve,dirname} from 'node:path';const mods=new Map(),ctx=vm.createContext({});function load(path){if(!mods.has(path))mods.set(path,new vm.SourceTextModule(readFileSync(path,'utf8'),{identifier:path,context:ctx}));return mods.get(path);}await load(resolve('public/app.js')).link((name,ref)=>{if(!name.startsWith('.'))throw Error('External import '+name);return load(resolve(dirname(ref.identifier),name));});process.stdout.write(String(mods.size));`;
  const run=spawnSync(process.execPath,['--experimental-vm-modules','--input-type=module','-e',code],{cwd:new URL('../',import.meta.url),encoding:'utf8',timeout:20000});
- assert.equal(run.status,0,run.stderr);const count = run.stdout.trim().split(/\r?\n/).filter(line => /^\d+$/.test(line.trim())).map(Number).pop();
- assert.ok(count > 100, `Unexpected module count: ${JSON.stringify(run.stdout)}`);
+ assert.equal(run.status,0,run.stderr);assert.ok(Number(run.stdout)>100);
 });
 test('compact editor header retains full-width category strip, document tab scroll, and lateral panel',()=>{
  const app=read('public/app.js'),css=read('public/styles.css');

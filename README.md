@@ -473,3 +473,7 @@ Consulta [CAMBIOS-v0.99.46.md](CAMBIOS-v0.99.46.md).
 
 ## Editor 0.99.47
 Consulta [CAMBIOS-v0.99.47.md](CAMBIOS-v0.99.47.md).
+
+
+## Apariencia 0.99.48
+Consulta [CAMBIOS-v0.99.48.md](CAMBIOS-v0.99.48.md).
