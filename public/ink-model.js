@@ -1,12 +1,12 @@
 export const WIDTH=1200;
 export const HEIGHT=850;
-export const TOOLS=['pen','fountain','pencil','marker','line','rect','ellipse','arrow'];
+export const TOOLS=['pen','fountain','pencil','marker','brush','highlighter','line','rect','ellipse','arrow'];
 export const PALETTES=['#5a0f14','#202020','#365b83','#3d6555','#635184','#e8bb4c'];
 const num=(v,min,max,def)=>Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):def;
 export const hex=(v,d='#5a0f14')=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:d;
 export const point=(p)=>({x:num(p?.x,0,WIDTH,0),y:num(p?.y,0,HEIGHT,0),p:num(p?.p,0,1,.5)});
 export function normalizeInk(raw){let count=0;const strokes=[];for(const s of (Array.isArray(raw?.strokes)?raw.strokes:[]).slice(0,1500)){if(!TOOLS.includes(s?.tool)||!Array.isArray(s.points)||!s.points.length)continue;const pts=s.points.slice(0,Math.min(12000,180000-count)).map(point);if(!pts.length)break;count+=pts.length;strokes.push({tool:s.tool,color:hex(s.color),width:num(s.width,1,80,4),opacity:num(s.opacity,.05,1,1),pressure:s.pressure===true,points:pts});}return {paper:['white','cream','lined','grid','dots','transparent'].includes(raw?.paper)?raw.paper:'white',favorites:(Array.isArray(raw?.favorites)?raw.favorites:PALETTES).slice(0,8).map(c=>hex(c)),strokes};}
-export function widthAt(s,p){return s.width*(s.tool==='fountain'?(s.pressure?.28+1.25*p:.85):s.pressure?.5+p:1);}
+export function widthAt(s,p){return s.width*(['fountain','brush'].includes(s.tool)?(s.pressure?.28+1.25*p:.85):s.pressure?.5+p:1);}
 export function shapePoints(s){const a=s.points[0],b=s.points.at(-1);if(!a||!b)return [];if(s.tool==='rect')return [a,{x:b.x,y:a.y,p:.5},b,{x:a.x,y:b.y,p:.5},a];if(s.tool==='ellipse')return Array.from({length:97},(_,i)=>{const t=i*Math.PI/48;return {x:(a.x+b.x)/2+Math.cos(t)*Math.abs(b.x-a.x)/2,y:(a.y+b.y)/2+Math.sin(t)*Math.abs(b.y-a.y)/2,p:.5};});if(s.tool==='arrow'){const t=Math.atan2(b.y-a.y,b.x-a.x),l=Math.min(35,Math.hypot(b.x-a.x,b.y-a.y)*.35);return [a,b,{x:b.x-l*Math.cos(t-.55),y:b.y-l*Math.sin(t-.55),p:.5},b,{x:b.x-l*Math.cos(t+.55),y:b.y-l*Math.sin(t+.55),p:.5}];}return s.points;}
 export function distanceToSegment(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);}
 export function densify(points,step=3){if(!points.length)return [];const out=[points[0]];for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/step));for(let j=1;j<=n;j++){const t=j/n;out.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,p:a.p+(b.p-a.p)*t});}}return out;}
@@ -24,3 +24,16 @@ export function recognizeSimpleShape(stroke){if(!['pen','fountain','pencil'].inc
 // Rotate a selection around its own bounds; convert parametric shapes to paths
 // because their original endpoints encode axis-aligned shapes.
 export function rotateInk(strokes,indices,degrees){const b=bounds(strokes,indices);if(!b||!Number.isFinite(degrees))return strokes;const cx=b.x+b.w/2,cy=b.y+b.h/2,a=degrees*Math.PI/180,cos=Math.cos(a),sin=Math.sin(a),ids=new Set(indices);return strokes.map((s,i)=>{if(!ids.has(i))return s;const shaped=['rect','ellipse','arrow'].includes(s.tool);return {...s,tool:shaped?'pen':s.tool,points:shapePoints(s).map(p=>point({x:cx+(p.x-cx)*cos-(p.y-cy)*sin,y:cy+(p.x-cx)*sin+(p.y-cy)*cos,p:p.p}))};});}
+
+// UI presets change future strokes only. The stored legacy stroke format is unchanged.
+export const INK_NAMES9947={pen:'Bolígrafo',fountain:'Estilográfica',pencil:'Lápiz',brush:'Pincel',marker:'Marcador',highlighter:'Resaltador ancho',eraser:'Borrador',lasso:'Lazo',line:'Línea',rect:'Rectángulo',ellipse:'Elipse',arrow:'Flecha'};
+export const INK_COLORS9947=['#171717','#ffffff','#858585','#d8413b','#e98a39','#e7c846','#529b59','#48a8ba','#315fc4','#8052ba','#3f9fe0','#8a5a35'];
+export function inkSettings9947(raw={}){
+ const tool=Object.hasOwn(INK_NAMES9947,raw.tool)?raw.tool:'pen';
+ const defaults={marker:22,highlighter:32,brush:10,eraser:15,pencil:3,fountain:6};
+ return {tool,color:hex(raw.color,'#171717'),size:num(raw.size,1,80,defaults[tool]||4),opacity:num(raw.opacity,5,100,100),pressure:raw.pressure!==false,penOnly:raw.penOnly===true,smoothing:num(raw.smoothing,0,80,0),snap:raw.snap===true,erase:raw.erase==='whole'?'whole':'partial'};
+}
+export function inkArt9947(tool){
+ const paths={pen:'<path d="M20 37 43 14l9 9-23 23-12 3z" fill="var(--soft)" stroke="currentColor"/><path d="m43 14 5-5 9 9-5 5M20 37l9 9-12 3z" fill="currentColor"/>',fountain:'<path d="M18 44 27 18l17-7 11 11-7 17-30 5 17-17" fill="var(--soft)" stroke="currentColor"/><circle cx="35" cy="27" r="3" fill="currentColor"/>',pencil:'<path d="M17 45 23 30 48 5l9 9-25 25z" fill="#d5ad64" stroke="currentColor"/><path d="m17 45 6-15 9 9z" fill="var(--panel)" stroke="currentColor"/><path d="m25 32 24-24" stroke="currentColor"/>',brush:'<path d="M18 44q-2-10 7-14l5-1 5 5q-1 10-17 10" fill="currentColor"/><path d="m30 29 18-21q5-5 9 0t-1 9L35 34z" fill="var(--soft)" stroke="currentColor"/>',marker:'<path d="m18 39 6-11 9 9-11 6z" fill="currentColor"/><path d="m24 28 23-23 13 13-23 23z" fill="var(--panel)" stroke="currentColor"/><path d="m31 21 10 10" stroke="currentColor" stroke-width="5"/>',highlighter:'<path d="m14 40 10-14 13 13-14 10z" fill="currentColor"/><path d="m24 26 22-22 17 17-22 22z" fill="var(--soft)" stroke="currentColor"/><path d="m30 20 16 16" stroke="currentColor" stroke-width="4"/>',eraser:'<path d="m16 33 28-27 19 19-20 20H29z" fill="var(--soft)" stroke="currentColor"/><path d="m26 23 24 23M20 46h47" fill="none" stroke="currentColor"/>',lasso:'<path d="M20 35C-2 14 38 2 58 17s-10 29-29 19-13 17 4 9" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>',line:'<path d="M16 44 64 9" stroke="currentColor" stroke-width="3"/>',rect:'<rect x="14" y="10" width="52" height="32" rx="3" fill="none" stroke="currentColor"/>',ellipse:'<ellipse cx="40" cy="26" rx="27" ry="17" fill="none" stroke="currentColor"/>',arrow:'<path d="M12 26h54M51 12l15 14-15 14" fill="none" stroke="currentColor"/>'};
+ return '<svg viewBox="0 0 80 54" aria-hidden="true" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">'+(paths[tool]||paths.pen)+'</svg>';
+}
