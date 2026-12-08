@@ -34,7 +34,7 @@ test('release and offline cache share the same version',()=>{
  const release=JSON.parse(readFileSync(new URL('../public/release.json',import.meta.url),'utf8'));
  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
  const sw=readFileSync(new URL('../public/sw.js',import.meta.url),'utf8');
- assert.equal(release.version,'0.99.48');
+ assert.equal(release.version,'0.99.49');
  assert.ok(html.includes('/_kundari/'+release.build+'/app.js'));
  assert.ok(sw.includes('kundari-'+release.build+'-release'));
  assert.match(sw,/!p\.startsWith\('assets\/mascotas\/'\)/);
