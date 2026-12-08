@@ -1,6 +1,6 @@
 import {readerAvailability570} from './reader570.js';
 // Package 12: read-only diagnostics. Never send documents, credentials or messages.
-export const release555='0.99.49';
+export const release555='0.99.50';
 export async function launchChecks555(request=globalThis.fetch){
  const get=async path=>{try{const r=await request(path,{cache:'no-store',signal:AbortSignal.timeout(7000)});return {status:r.status,data:r.ok?await r.json():null};}catch{return {status:0,data:null};}};
  const reader=readerAvailability570(request);
