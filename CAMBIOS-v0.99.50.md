@@ -15,3 +15,11 @@ Candidata para revisión visual de la fundadora; no se certifica coincidencia pi
 
 ## Instalación y recuperación
 El ZIP es una copia del código fuente completo, no datos privados. Descomprimir en carpeta nueva, ejecutar npm ci, npm run check, npm test y npm start. Abrir el puerto 4173 en Codespaces (o el indicado por el servidor). No borrar almacenamiento de usuario. En el repositorio actual conservar la rama prueba-09950 y revisar el resultado antes de integrar. Para recuperar la base anterior, crear una rama aparte desde d46c5e5; no utilizar reset destructivo sobre los cambios.
+
+## Revisión R2 — cuatro apartados de Ajustes
+- Perfil: cabecera horizontal, acceso a cuenta, actividad y creaciones, cartera agrupada y reparto 85/15 visible.
+- Membresía: tarjetas de estado, Soles, consumo y planes en el apartado principal, comparación de tres planes sin desplazamiento lateral, opciones de regalo y códigos.
+- Apariencia: ilustraciones temáticas con etiquetas visibles, controles y acciones compactos; se mantiene la vista previa real y la restricción de aplicar según membresía.
+- Invita y gana: invitación, hitos, reglas y progreso organizados, sin inventar saldos ni recompensas.
+- Identificador de compilación 0.99.50-r2. No se ha cambiado la barra lateral general ni publicado en producción.
+- Validación: npm run check y npm test (941: 940 aprobadas, 0 fallos, 1 omitida). Playwright: cuatro apartados a 1440, 834, 390 y 320 px; un único panel visible, etiquetas de apariencia visibles, sin errores JavaScript, comparación móvil y selector de regalos. Pruebas de tamaños simulados, no dispositivos físicos. Las compras y recompensas dependen de los servicios existentes; no se habilitan cobros nuevos.

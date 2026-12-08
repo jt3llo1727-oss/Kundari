@@ -4,7 +4,8 @@ import os
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('KUNDARI_CHROMIUM') or p.chromium.executable_path,args=['--no-sandbox'])
  page=b.new_page(viewport={'width':1440,'height':900})
- page.on('pageerror',lambda e: print('PAGEERROR',e,flush=True))
+ errors=[]
+ page.on('pageerror',lambda e: errors.append(str(e)))
  page.goto('http://127.0.0.1:4188/')
  page.wait_for_timeout(2000)
  print(page.locator('body').inner_text()[:1800],flush=True)
@@ -32,6 +33,9 @@ with sync_playwright() as p:
    page.locator('.k53-settings nav a[href="#'+section+'"]').click();page.wait_for_timeout(200)
    page.set_viewport_size({'width':w,'height':h});page.wait_for_timeout(250)
    assert page.locator('#'+section).is_visible(),section
+   assert page.locator('.k53-settings > .panel:visible').count()==1,(section,w)
+   if section=='ki-appearance':
+    assert page.locator('.k54-category-copy strong:visible').count()==9,w
    assert page.evaluate('document.documentElement.scrollWidth')<=w,(section,w)
    page.screenshot(path=str(out/(section+'-'+str(w)+'.png')),full_page=True)
    print('PASS',section,w,flush=True)
@@ -40,6 +44,8 @@ with sync_playwright() as p:
  page.locator('[data-k21-member-page=gift] input[value=pro]').check();assert page.locator('[data-k21-member-page=gift] input[value=pro]').is_checked();page.screenshot(path=str(out/'gift.png'))
  page.locator('[data-k21-member-page=gift] [data-k21-member=home]').click()
  page.locator('.k53-settings nav a[href="#ki-appearance"]').click();assert page.locator('.k54-category-art').count()==9
+ assert page.locator('.k54-category-copy:visible').count()==9
+ assert page.locator('.k54-category-copy strong:visible').count()==9
  print('PASS: four sections, responsive sizes and gift selector',flush=True)
  page.set_viewport_size({'width':1440,'height':900})
  page.locator('.k53-settings nav a[href="#k287-billing"]').click()
@@ -48,7 +54,7 @@ with sync_playwright() as p:
  page.wait_for_timeout(200)
  grid=page.locator('.k22-plan-grid')
  assert grid.locator('.k22-plan-card').count()==3
- assert grid.evaluate('(e)=>e.scrollWidth>e.clientWidth')
+ assert grid.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
  assert page.evaluate('document.documentElement.scrollWidth')<=390
  page.screenshot(path=str(out/'plans-390.png'),full_page=True)
  page.locator('[data-k21-member-page="plans"] [data-k21-member="home"]').click()
@@ -57,5 +63,6 @@ with sync_playwright() as p:
  page.locator('[data-soles9953="2500"]').click()
  assert page.locator('[data-soles-quantity9953]').input_value()=='2500'
  page.screenshot(path=str(out/'soles-390.png'),full_page=True)
- print('PASS: mobile plan scroll and six Soles packs',flush=True)
+ print('PASS: mobile plan comparison and six Soles packs',flush=True)
+ assert not errors,errors
  b.close()
