@@ -24,6 +24,6 @@ test('theme-based selection and mobile grid, without hardcoded active pink',()=>
 });
 test('new release cache identity agrees with package version',()=>{
  const pkg=JSON.parse(read('package.json')),release=JSON.parse(read('public/release.json'));
- assert.equal(pkg.version,'0.99.61');assert.equal(release.version,pkg.version);
- assert.equal(release.build,'0.99.61');assert.ok(read('public/sw.js').includes(release.build));
+ assert.equal(pkg.version,'0.99.63');assert.equal(release.version,pkg.version);
+ assert.equal(release.build,'0.99.63-r2');assert.ok(read('public/sw.js').includes(release.build));
 });
