@@ -8,7 +8,7 @@ export function cloudRequestLimit600(env=process.env){
  return Number(raw)*cloudLimit575;
 }
 const failure=()=>Object.assign(Error('Almacenamiento del piloto no disponible. No se modificó el espacio local.'),{status:503});
-const allowed=/^(?:[a-f0-9]{64}\.(?:account|snapshot)\.json|sessions573\.json|ai650-quota\.json|pilot900\.json|finance950\.json|support9961\.json)$/;
+const allowed=/^(?:[a-f0-9]{64}\.(?:account|snapshot)\.json|sessions573\.json|ai650-quota\.json|pilot900\.json|finance950\.json|support9961\.json|gallery9964\.json)$/;
 export function cloudConfig575(env=process.env){const url=env.SUPABASE_URL||'',secret=env.SUPABASE_SECRET_KEY||'';if(!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(url)||!/^sb_secret_[A-Za-z0-9_-]{20,200}$/.test(secret))throw Error('Configura SUPABASE_URL y una SUPABASE_SECRET_KEY de servidor (sb_secret_…).');return {url,secret};}
 export function createCloudStore575({url,secret,root,fetcher=fetch,requestLimit=cloudLimit575}){
  if(!Number.isSafeInteger(requestLimit)||requestLimit<cloudLimit575||requestLimit>cloudMax600)throw Error('Límite de copia inválido.');

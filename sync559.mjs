@@ -5,6 +5,7 @@ import {X509Certificate,createPrivateKey} from 'node:crypto';
 import {lanAddress552} from './lan552.mjs';
 import {static520} from './static520.mjs';
 export function syncPath559(path,method){
+ if(path==='/api/account/gallery64')return ['GET','POST'].includes(method);
  if(/^\/api\/account\/(status|privacy|snapshot\/meta|snapshot\/history(?:\/[a-f0-9]{64})?)$/.test(path))return method==='GET';
  if(/^\/api\/account\/(register|login|logout|password|sessions\/revoke-others)$/.test(path))return method==='POST';
  return path==='/api/account/snapshot'&&['GET','PUT','DELETE'].includes(method);

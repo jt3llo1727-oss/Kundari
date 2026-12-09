@@ -8,7 +8,7 @@ test('library and folder share the same header and retain creation dialog',()=>{
  assert.match(fn('spacesRoot326'),/libraryHeader6363\('Mi biblioteca'/);
  assert.match(fn('spaceView326'),/libraryHeader6363\(f.name/);
  assert.match(fn('create326'),/Añadir contenido/);
- assert.match(fn('libraryContent6363'),/data-k63-lib-setting="mode"/);
+ assert.match(fn('libraryContent6363'),/k64-view/);
 });
 test('library keeps root notes, nested folders, books, notes, and linked assets accessible',()=>{
  const state={folders:[{id:'a',name:'A'},{id:'b',parentId:'a',name:'B'}],notes:[{id:'n',title:'N'},{id:'o',folder:'missing',title:'O'},{id:'p',folder:'a',title:'P'},{id:'book',folder:'a',title:'Book',book:true}],files:[{id:'f',folder:'a',name:'File'}],cards:[],audio:[]};
