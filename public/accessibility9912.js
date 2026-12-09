@@ -8,6 +8,10 @@ export const options9912=Object.freeze([
  ['metrics','Ocultar estadísticas','Oculta los resúmenes de actividad de Inicio, Mi perfil y Concentración.'],
  ['gentle','Recordatorios amables','Mensajes de apoyo en el asistente y las pausas.'],
  ['breaks','Pausas de hiperfoco','Aviso opcional durante una sesión de concentración abierta.'],
+ ['contrast','Mayor contraste','Refuerza el contraste del texto y los contornos.'],
+ ['opaque','Superficies opacas','Reduce transparencias de controles y tarjetas.'],
+ ['focus','Foco visible','Marca el control seleccionado por teclado.'],
+ ['targets','Controles amplios','Amplía el área de los botones de ajustes y navegación.'],
  ['home','Acceso en Inicio','Añade un acceso discreto a las herramientas de apoyo.']
 ]);
 export function prefs9912(raw={}){raw=raw&&typeof raw==='object'?raw:{};return {...Object.fromEntries(options9912.map(([k])=>[k,raw[k]===true])),homeMode:['original','simple','single'].includes(raw.homeMode)?raw.homeMode:'original',minutes:[25,45,60,90].includes(raw.minutes)?raw.minutes:45};}

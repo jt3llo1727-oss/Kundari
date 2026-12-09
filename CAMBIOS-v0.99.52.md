@@ -1,0 +1,2 @@
+# 0.99.52 — Mi perfil
+Perfil normal vertical adaptable, cuenta, actividad con periodo, creaciones, cartera, ayuda 85/15, historial, editar, compartir presentación y menú. Sin cambios en la fundadora, editor, precios, Dock ni barras respecto a 0.99.51 R2. Los servicios públicos de enlaces/QR, cambio de correo y ventas siguen sin habilitarse; no se generan enlaces falsos ni se activan pagos. La actividad usa los registros disponibles (apuntes: última modificación cuando no hay fecha de creación). No borrar datos del navegador.
